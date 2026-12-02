@@ -4,93 +4,267 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cache-Cache IRL</title>
+<title>CACHE-CACHE IRL</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-body{margin:0;background:#10131c;color:white;font-family:Arial;text-align:center}
-header{padding:22px;background:#191f2c}
-h1{color:#d4ef57}
-button{background:#d4ef57;color:#10131c;border:0;border-radius:12px;padding:14px;margin:7px;font-weight:bold;font-size:16px}
-input{padding:13px;border-radius:10px;border:0;margin:8px}
-#map{height:42vh;margin:12px;border-radius:15px}
-.panel{background:#191f2c;margin:12px;padding:15px;border-radius:15px}
+*{box-sizing:border-box}
+body{margin:0;background:#10131a;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#191f2a;border-bottom:1px solid #303948}
+h1{color:#c5f45b;margin:0;font-size:25px}
+main{padding:16px;max-width:750px;margin:auto}
+.card{background:#1b2230;border:1px solid #303b4c;border-radius:17px;padding:17px;margin:14px 0}
+button{background:#c5f45b;color:#111827;border:0;border-radius:10px;padding:13px;font-weight:bold;margin:5px 0;width:100%;font-size:15px}
+button.secondary{background:#303b4c;color:white}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #445064;background:#111722;color:white}
+#map{height:350px;border-radius:14px;overflow:hidden}
+.small{color:#aab5c5;font-size:13px}
+.avatar{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#303b4c}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<h1>🎯 CACHE-CACHE IRL</h1>
-<p>Le cache-cache géant commence ici !</p>
+<h1>📍 CACHE-CACHE IRL</h1>
+<p class="small">Le cache-cache géant commence ici.</p>
 </header>
+<main>
+<section class="card" id="login">
+<h2>Bienvenue 👋</h2>
+<p>Connecte-toi pour jouer avec tes amis.</p>
+<button onclick="login()">Continuer avec Google</button>
+<p id="message" class="small"></p>
+</section>
 
-<div class="panel">
-<h3>Créer une partie</h3>
-<input id="pseudo" placeholder="Ton pseudo">
-<br>
-<button onclick="createGame()">CRÉER UNE PARTIE</button>
-<p id="code"></p>
+<section id="app" class="hidden">
+<div class="card">
+<img id="avatar" class="avatar" alt="Avatar">
+<h2 id="playerName">Joueur</h2>
+<p class="small">Mon profil</p>
+<input id="nameInput" placeholder="Ton pseudo">
+<input type="file" id="avatarInput" accept="image/*">
+<button onclick="saveProfile()">Enregistrer mon profil</button>
+<p id="stats">Parties : 0 · Victoires : 0</p>
+<button class="secondary" onclick="logout()">Déconnexion</button>
 </div>
 
-<div class="panel">
-<h3>Rejoindre une partie</h3>
-<input id="joinCode" placeholder="Code de partie">
-<button onclick="joinGame()">REJOINDRE</button>
-<p id="status"></p>
+<div class="card">
+<h2>🎮 Jouer</h2>
+<button onclick="createGame()">Créer une partie</button>
+<input id="gameCode" placeholder="Code de la partie">
+<button class="secondary" onclick="joinGame()">Rejoindre une partie</button>
+<p id="gameMessage" class="small"></p>
 </div>
 
-<div class="panel">
-<h3>Ta partie</h3>
-<p id="role">Choisis ou rejoins une partie</p>
+<div id="game" class="hidden">
+<div class="card">
+<h2>Partie en cours</h2>
+<p>Code : <strong id="currentCode"></strong></p>
+<p class="small">Choisis ton rôle :</p>
+<select id="role">
+<option value="cacheur">Je suis un cacheur</option>
+<option value="chercheur">Je suis un chercheur</option>
+</select>
+<button onclick="saveRole()">Valider mon rôle</button>
+<h3>Joueurs</h3>
+<div id="players">En attente des joueurs...</div>
+</div>
+
+<div class="card">
+<h2>🗺️ Carte des joueurs</h2>
 <div id="map"></div>
-<button onclick="locate()">📍 MA POSITION</button>
-<p id="position">GPS non activé</p>
-<p>Prochaine zone dans : <b id="timer">06:00</b></p>
-<p>Prochaine photo dans : <b id="photoTimer">10:00</b></p>
-<button onclick="sendPhoto()">📸 ENVOYER UNE PHOTO</button>
-<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+<p class="small">Zone de position : 40 mètres de diamètre. Les positions sont actualisées toutes les 6 minutes lorsque l'application est ouverte.</p>
+<button onclick="sharePosition()">Partager ma position</button>
 </div>
+
+<div class="card">
+<h2>📸 Photos</h2>
+<p class="small">Rappel photo toutes les 10 minutes pendant la partie.</p>
+<input type="file" id="photoInput" accept="image/*">
+<button onclick="sendPhoto()">Envoyer une photo</button>
+<div id="photos"></div>
+</div>
+</div>
+</section>
+</main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const map=L.map('map').setView([48.85,2.35],13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
- attribution:'© OpenStreetMap'
-}).addTo(map);
 
-let marker, circle;
-function locate(){
- if(!navigator.geolocation){alert("GPS indisponible");return}
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  map.setView([lat,lon],17);
-  if(marker)map.removeLayer(marker);
-  if(circle)map.removeLayer(circle);
-  marker=L.marker([lat,lon]).addTo(map).bindPopup("Ta position").openPopup();
-  circle=L.circle([lat,lon],{radius:20,color:'#d4ef57'}).addTo(map);
-  document.getElementById('position').textContent="Position GPS activée";
- },()=>alert("Autorise la localisation dans ton navigateur"),{enableHighAccuracy:true});
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,onSnapshot,collection,addDoc,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey:"AIzaSyC-Yplk81lIrB75RkTqb1_vIOp-YJ_mPIQ",
+authDomain:"cache-cache-irl-6daf5.firebaseapp.com",
+projectId:"cache-cache-irl-6daf5",
+storageBucket:"cache-cache-irl-6daf5.firebasestorage.app",
+messagingSenderId:"103215805710",
+appId:"1:103215805710:web:ff46d86964e05e8e19135f",
+measurementId:"G-HJTVBEP996"
+};
+
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+const db=getFirestore(appFirebase);
+const provider=new GoogleAuthProvider();
+
+let user=null,gameCode=null,map=null,myMarker=null,circles=[];
+let playerUnsubscribe=null,photoUnsubscribe=null;
+let lastPosition=null;
+
+window.login=()=>signInWithRedirect(auth,provider);
+window.logout=()=>signOut(auth);
+
+getRedirectResult(auth).catch(e=>showMessage(e.message));
+
+onAuthStateChanged(auth,async u=>{
+user=u;
+document.getElementById("login").classList.toggle("hidden",!!u);
+document.getElementById("app").classList.toggle("hidden",!u);
+if(!u)return;
+const ref=doc(db,"users",u.uid);
+const snap=await getDoc(ref);
+if(!snap.exists()){
+await setDoc(ref,{name:u.displayName||"Joueur",photo:u.photoURL||"",gamesPlayed:0,wins:0,losses:0});
 }
-function createGame(){
- const code=Math.random().toString(36).substring(2,7).toUpperCase();
- document.getElementById('code').textContent="Ton code : "+code;
- document.getElementById('role').textContent="Partie créée. Code : "+code;
+loadProfile();
+});
+
+function showMessage(t){document.getElementById("message").textContent=t;}
+
+async function loadProfile(){
+const s=await getDoc(doc(db,"users",user.uid));
+if(!s.exists())return;
+const d=s.data();
+document.getElementById("playerName").textContent=d.name||"Joueur";
+document.getElementById("nameInput").value=d.name||"";
+document.getElementById("avatar").src=d.photo||user.photoURL||"";
+document.getElementById("stats").textContent=`Parties : ${d.gamesPlayed||0} · Victoires : ${d.wins||0}`;
 }
-function joinGame(){
- const c=document.getElementById('joinCode').value.trim();
- document.getElementById('status').textContent=c?"Code saisi : "+c:"Entre un code";
+
+async function compressImage(file){
+return new Promise(resolve=>{
+const img=new Image(),url=URL.createObjectURL(file);
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+const scale=Math.min(1,300/Math.max(img.width,img.height));
+canvas.width=img.width*scale;canvas.height=img.height*scale;
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+URL.revokeObjectURL(url);
+resolve(canvas.toDataURL("image/jpeg",.55));
+};
+img.src=url;
+});
 }
-function sendPhoto(){
- document.getElementById('photo').click();
+
+window.saveProfile=async()=>{
+if(!user)return;
+let photo=document.getElementById("avatar").src;
+const file=document.getElementById("avatarInput").files[0];
+if(file)photo=await compressImage(file);
+const name=document.getElementById("nameInput").value.trim()||"Joueur";
+await updateDoc(doc(db,"users",user.uid),{name,photo});
+loadProfile();
+alert("Profil enregistré !");
+};
+
+window.createGame=async()=>{
+const code=Math.random().toString(36).substring(2,8).toUpperCase();
+await setDoc(doc(db,"games",code),{host:user.uid,status:"waiting",createdAt:serverTimestamp()});
+await enterGame(code);
+};
+
+window.joinGame=async()=>{
+const code=document.getElementById("gameCode").value.trim().toUpperCase();
+if(!code)return alert("Entre un code !");
+const s=await getDoc(doc(db,"games",code));
+if(!s.exists())return alert("Partie introuvable !");
+await enterGame(code);
+};
+
+async function enterGame(code){
+gameCode=code;
+const u=(await getDoc(doc(db,"users",user.uid))).data();
+await setDoc(doc(db,"games",code,"players",user.uid),{
+name:u.name,photo:u.photo||"",role:"cacheur",lat:null,lng:null
+});
+document.getElementById("game").classList.remove("hidden");
+document.getElementById("currentCode").textContent=code;
+startMap();
+listenPlayers();
+listenPhotos();
+document.getElementById("gameMessage").textContent="Partie ouverte !";
 }
-let t=360,p=600;
+
+window.saveRole=async()=>{
+await updateDoc(doc(db,"games",gameCode,"players",user.uid),{role:document.getElementById("role").value});
+};
+
+function startMap(){
+if(map){map.remove();map=null;}
+map=L.map("map").setView([49.5,3.3],15);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+setTimeout(()=>map.invalidateSize(),300);
+}
+
+function listenPlayers(){
+if(playerUnsubscribe)playerUnsubscribe();
+playerUnsubscribe=onSnapshot(collection(db,"games",gameCode,"players"),snap=>{
+document.getElementById("players").innerHTML="";
+circles.forEach(c=>map.removeLayer(c));circles=[];
+snap.forEach(p=>{
+const d=p.data();
+const el=document.createElement("p");
+el.textContent=(d.name||"Joueur")+" — "+(d.role||"");
+document.getElementById("players").appendChild(el);
+if(d.lat&&d.lng){
+const marker=L.marker([d.lat,d.lng]).addTo(map).bindPopup(d.name||"Joueur");
+circles.push(L.circle([d.lat,d.lng],{radius:20,color:"#c5f45b",fillOpacity:.12}).addTo(map));
+if(p.id===user.uid)myMarker=marker;
+}
+});
+});
+}
+
+window.sharePosition=()=>{
+if(!navigator.geolocation)return alert("GPS indisponible.");
+navigator.geolocation.getCurrentPosition(async pos=>{
+lastPosition={lat:pos.coords.latitude,lng:pos.coords.longitude};
+await updateDoc(doc(db,"games",gameCode,"players",user.uid),lastPosition);
+map.setView([lastPosition.lat,lastPosition.lng],17);
+},()=>alert("Autorise la localisation dans les réglages de ton navigateur."),{enableHighAccuracy:true});
+};
+
 setInterval(()=>{
- t--;
- if(t<=0){t=360;alert("Nouvelle zone de position !");}
- p--;
- if(p<=0){p=600;alert("📸 C'est l'heure d'envoyer une photo !");}
- document.getElementById('timer').textContent=fmt(t);
- document.getElementById('photoTimer').textContent=fmt(p);
-},1000);
-function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+":"+String(n%60).padStart(2,'0')}
+if(user&&gameCode&&document.visibilityState==="visible")window.sharePosition();
+},360000);
+
+window.sendPhoto=async()=>{
+const file=document.getElementById("photoInput").files[0];
+if(!file)return alert("Choisis une photo.");
+const photo=await compressImage(file);
+await addDoc(collection(db,"games",gameCode,"photos"),{uid:user.uid,photo,createdAt:serverTimestamp()});
+alert("Photo envoyée !");
+};
+
+function listenPhotos(){
+if(photoUnsubscribe)photoUnsubscribe();
+photoUnsubscribe=onSnapshot(collection(db,"games",gameCode,"photos"),snap=>{
+const box=document.getElementById("photos");box.innerHTML="";
+snap.forEach(p=>{
+const d=p.data(),img=document.createElement("img");
+img.src=d.photo;img.style.width="100px";img.style.margin="5px";img.style.borderRadius="10px";
+box.appendChild(img);
+});
+});
+}
+
+setInterval(()=>{
+if(user&&gameCode&&document.visibilityState==="visible"){
+alert("📸 Petit rappel : pensez à envoyer votre photo !");
+}
+},600000);
 </script>
 </body>
 </html>
