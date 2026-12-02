@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache-Cache IRL</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;background:#10131c;color:white;font-family:Arial;text-align:center}
+header{padding:22px;background:#191f2c}
+h1{color:#d4ef57}
+button{background:#d4ef57;color:#10131c;border:0;border-radius:12px;padding:14px;margin:7px;font-weight:bold;font-size:16px}
+input{padding:13px;border-radius:10px;border:0;margin:8px}
+#map{height:42vh;margin:12px;border-radius:15px}
+.panel{background:#191f2c;margin:12px;padding:15px;border-radius:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎯 CACHE-CACHE IRL</h1>
+<p>Le cache-cache géant commence ici !</p>
+</header>
+
+<div class="panel">
+<h3>Créer une partie</h3>
+<input id="pseudo" placeholder="Ton pseudo">
+<br>
+<button onclick="createGame()">CRÉER UNE PARTIE</button>
+<p id="code"></p>
+</div>
+
+<div class="panel">
+<h3>Rejoindre une partie</h3>
+<input id="joinCode" placeholder="Code de partie">
+<button onclick="joinGame()">REJOINDRE</button>
+<p id="status"></p>
+</div>
+
+<div class="panel">
+<h3>Ta partie</h3>
+<p id="role">Choisis ou rejoins une partie</p>
+<div id="map"></div>
+<button onclick="locate()">📍 MA POSITION</button>
+<p id="position">GPS non activé</p>
+<p>Prochaine zone dans : <b id="timer">06:00</b></p>
+<p>Prochaine photo dans : <b id="photoTimer">10:00</b></p>
+<button onclick="sendPhoto()">📸 ENVOYER UNE PHOTO</button>
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([48.85,2.35],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ attribution:'© OpenStreetMap'
+}).addTo(map);
+
+let marker, circle;
+function locate(){
+ if(!navigator.geolocation){alert("GPS indisponible");return}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  map.setView([lat,lon],17);
+  if(marker)map.removeLayer(marker);
+  if(circle)map.removeLayer(circle);
+  marker=L.marker([lat,lon]).addTo(map).bindPopup("Ta position").openPopup();
+  circle=L.circle([lat,lon],{radius:20,color:'#d4ef57'}).addTo(map);
+  document.getElementById('position').textContent="Position GPS activée";
+ },()=>alert("Autorise la localisation dans ton navigateur"),{enableHighAccuracy:true});
+}
+function createGame(){
+ const code=Math.random().toString(36).substring(2,7).toUpperCase();
+ document.getElementById('code').textContent="Ton code : "+code;
+ document.getElementById('role').textContent="Partie créée. Code : "+code;
+}
+function joinGame(){
+ const c=document.getElementById('joinCode').value.trim();
+ document.getElementById('status').textContent=c?"Code saisi : "+c:"Entre un code";
+}
+function sendPhoto(){
+ document.getElementById('photo').click();
+}
+let t=360,p=600;
+setInterval(()=>{
+ t--;
+ if(t<=0){t=360;alert("Nouvelle zone de position !");}
+ p--;
+ if(p<=0){p=600;alert("📸 C'est l'heure d'envoyer une photo !");}
+ document.getElementById('timer').textContent=fmt(t);
+ document.getElementById('photoTimer').textContent=fmt(p);
+},1000);
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+":"+String(n%60).padStart(2,'0')}
+</script>
+</body>
+</html>
