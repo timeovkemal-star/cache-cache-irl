@@ -4,822 +4,759 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b14">
-<title>CACHE-CACHE IRL | JARVIS</title>
+<meta name="theme-color" content="#050b16">
+<title>CACHE-CACHE IRL</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root {
-  --cyan:#00eaff;
-  --blue:#087cff;
-  --red:#ff405b;
-  --bg:#050b14;
-  --panel:#0b1928;
-  --line:#16435a;
+  --bg:#050b16;
+  --panel:#0b1728;
+  --cyan:#00e5ff;
+  --blue:#167bff;
+  --red:#ff405d;
+  --gold:#ffbd45;
+  --text:#eaf8ff;
+  --muted:#8296aa;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
   margin:0;
-  color:#eafaff;
-  background:radial-gradient(circle at top,#123149,#050b14 65%);
+  background:radial-gradient(circle at top,#102541 0,#050b16 48%,#02050a 100%);
+  color:var(--text);
   font-family:Arial,sans-serif;
+  min-height:100vh;
 }
-header { text-align:center; padding:24px 10px 15px; }
-h1 {
+header {
+  padding:22px 18px 12px;
+  text-align:center;
+}
+.logo {
   color:var(--cyan);
-  font-size:26px;
-  letter-spacing:3px;
-  text-shadow:0 0 15px #00cfff;
-  margin:0;
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:4px;
+  text-shadow:0 0 18px #00e5ff88;
 }
 .subtitle {
+  color:var(--muted);
   font-size:10px;
-  color:#8baebe;
   letter-spacing:4px;
-  margin-top:8px;
+  margin-top:7px;
 }
-main { max-width:760px; margin:auto; padding:12px; }
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:14px;
+  padding:7px 12px;
+  border:1px solid #00e5ff55;
+  border-radius:30px;
+  color:var(--cyan);
+  font-size:11px;
+}
+.dot {
+  width:7px;height:7px;border-radius:50%;
+  background:#31ff9a;box-shadow:0 0 10px #31ff9a;
+}
+main {max-width:900px;margin:auto;padding:12px}
 .panel {
-  background:linear-gradient(145deg,#102438,#081421);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:16px;
+  background:linear-gradient(145deg,#102139dd,#07111fef);
+  border:1px solid #1b4764;
+  border-radius:17px;
+  padding:17px;
   margin-bottom:14px;
-  box-shadow:0 0 18px #001c2c;
+  box-shadow:0 8px 30px #0005;
 }
 h2 {
   font-size:13px;
-  color:var(--cyan);
   letter-spacing:2px;
-  margin:0 0 14px;
+  color:var(--cyan);
+  margin:0 0 15px;
 }
 input,button {
-  width:100%;
-  padding:13px;
-  border-radius:9px;
-  border:1px solid #1b536c;
-  background:#071522;
-  color:white;
-  font-size:15px;
-  margin:5px 0;
+  font:inherit;
 }
+input[type=text] {
+  width:100%;
+  background:#030b16;
+  color:white;
+  border:1px solid #24415b;
+  border-radius:10px;
+  padding:13px;
+  outline:none;
+  margin:6px 0 10px;
+}
+input:focus {border-color:var(--cyan)}
 button {
-  background:linear-gradient(90deg,#087cff,#00b8d4);
   border:0;
+  border-radius:10px;
+  padding:13px 15px;
   font-weight:bold;
-  letter-spacing:1px;
   cursor:pointer;
 }
-button.secondary { background:#102b40; border:1px solid #17617c; }
-button.danger { background:#a32338; }
-button:disabled { opacity:.5; }
-.row { display:flex; gap:10px; }
-.row>* { flex:1; min-width:0; }
-.small { font-size:12px; color:#8baebe; }
-#avatarPreview {
-  width:85px;
-  height:85px;
-  border-radius:50%;
-  border:2px solid var(--cyan);
-  object-fit:cover;
-  display:block;
-  margin:10px auto;
+.primary {
+  background:linear-gradient(100deg,#00bde8,#167bff);
+  color:#00111b;
+  width:100%;
+  box-shadow:0 0 18px #00cfff33;
 }
-.avatars {
+.secondary {
+  background:#142a40;
+  border:1px solid #31516b;
+  color:var(--text);
+  width:100%;
+}
+.danger {
+  background:#391522;
+  border:1px solid #a62c48;
+  color:#ff8ca0;
+  width:100%;
+}
+.gold {
+  background:#3a2a12;
+  border:1px solid #a77a2d;
+  color:var(--gold);
+  width:100%;
+}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+.profile {
   display:flex;
-  justify-content:center;
-  gap:8px;
-  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
 }
-.avatarChoice {
-  width:auto;
-  font-size:26px;
-  padding:8px 12px;
-  background:#102b40;
-  border:1px solid #17617c;
+.avatar {
+  width:65px;height:65px;border-radius:50%;
+  object-fit:cover;
+  border:2px solid var(--cyan);
+  background:#132b43;
 }
-.stat { font-size:25px; color:var(--cyan); font-weight:bold; }
-#map {
-  height:330px;
+.profile-info {flex:1;min-width:0}
+.profile-info strong {font-size:17px}
+.small {font-size:11px;color:var(--muted);margin-top:5px}
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:15px;
+}
+.stat {
+  text-align:center;
+  background:#061321;
+  border:1px solid #183d58;
   border-radius:12px;
-  border:1px solid var(--cyan);
+  padding:13px 5px;
 }
-.hidden { display:none!important; }
+.stat strong {
+  display:block;
+  color:var(--cyan);
+  font-size:24px;
+}
+.stat span {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+}
+#map {
+  height:340px;
+  border-radius:12px;
+  border:1px solid #24506a;
+  overflow:hidden;
+  background:#071321;
+}
+.map-note {
+  font-size:11px;color:var(--muted);
+  margin-top:10px;line-height:1.5;
+}
+.room-code {
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:7px;
+  color:var(--gold);
+  text-align:center;
+  padding:15px;
+  background:#17170f;
+  border:1px solid #80632c;
+  border-radius:12px;
+  margin:10px 0;
+}
 .player {
   display:flex;
   align-items:center;
   gap:10px;
-  padding:9px;
-  border-bottom:1px solid #18384b;
+  padding:9px 0;
+  border-bottom:1px solid #1b3449;
 }
 .player img {
-  width:40px;
-  height:40px;
-  border-radius:50%;
+  width:38px;height:38px;border-radius:50%;
   object-fit:cover;
 }
-.player .emoji { font-size:28px; width:40px; text-align:center; }
-#status { font-size:13px; color:#8feaff; min-height:20px; margin:10px 0; }
-#roomCodeDisplay {
-  font-size:25px;
+.player:last-child {border:0}
+.player small {color:var(--muted);display:block;margin-top:4px}
+.hidden {display:none!important}
+.message {
   color:var(--cyan);
-  font-weight:bold;
-  letter-spacing:4px;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:10px;
+  overflow-wrap:anywhere;
 }
-footer { text-align:center; color:#537386; font-size:10px; padding:20px; }
+footer {
+  text-align:center;
+  padding:20px;
+  color:#536b80;
+  font-size:10px;
+  letter-spacing:2px;
+}
+label {
+  color:var(--muted);
+  font-size:11px;
+}
+#photo {display:none}
+@media(max-width:420px) {
+  #map {height:300px}
+  .logo {font-size:21px}
+}
 </style>
 </head>
 
 <body>
 <header>
-  <h1>◈ CACHE-CACHE IRL ◈</h1>
-  <div class="subtitle">TACTICAL GAME SYSTEM · JARVIS</div>
+  <div class="logo">CACHE-CACHE IRL</div>
+  <div class="subtitle">TACTICAL MULTIPLAYER SYSTEM</div>
+  <div class="status"><span class="dot"></span> SYSTÈME EN LIGNE</div>
 </header>
 
 <main>
 
-<section class="panel" id="profilePanel">
-  <h2>IDENTITÉ DU JOUEUR</h2>
-  <img id="avatarPreview" alt="Photo de profil">
-  <input id="pseudo" maxlength="18" placeholder="Ton pseudo">
-  <label class="small">Choisir une photo dans ta galerie :</label>
-  <input id="photoFile" type="file" accept="image/*">
-  <div class="small" style="text-align:center;margin-top:12px">OU CHOISIR UN AVATAR</div>
-  <div class="avatars">
-    <button class="avatarChoice" type="button" data-avatar="🥷">🥷</button>
-    <button class="avatarChoice" type="button" data-avatar="🤖">🤖</button>
-    <button class="avatarChoice" type="button" data-avatar="🕶️">🕶️</button>
-    <button class="avatarChoice" type="button" data-avatar="👽">👽</button>
-    <button class="avatarChoice" type="button" data-avatar="🐺">🐺</button>
-    <button class="avatarChoice" type="button" data-avatar="🦊">🦊</button>
+<section class="panel">
+  <h2>◈ IDENTITÉ DU JOUEUR</h2>
+  <div class="profile">
+    <img id="avatarPreview" class="avatar"
+      src="https://api.dicebear.com/9.x/bottts/svg?seed=player">
+    <div class="profile-info">
+      <strong id="displayName">Joueur</strong>
+      <div class="small">PROFIL LOCAL</div>
+      <button class="secondary" style="margin-top:9px;padding:8px"
+        onclick="document.getElementById('photo').click()">
+        CHANGER LA PHOTO
+      </button>
+    </div>
   </div>
-  <button id="saveProfile">ENREGISTRER MON PROFIL</button>
+  <input id="nickname" type="text" maxlength="20"
+    placeholder="Ton pseudo">
+  <input id="photo" type="file" accept="image/*">
+  <button class="primary" onclick="saveProfile()">ENREGISTRER MON PROFIL</button>
+
+  <div class="stats">
+    <div class="stat"><strong id="games">0</strong><span>PARTIES JOUÉES</span></div>
+    <div class="stat"><strong id="wins">0</strong><span>VICTOIRES</span></div>
+  </div>
 </section>
 
 <section class="panel">
-  <h2>MES STATISTIQUES</h2>
-  <div class="row">
-    <div>
-      <div class="stat" id="played">0</div>
-      <div class="small">PARTIES JOUÉES</div>
-    </div>
-    <div>
-      <div class="stat" id="won">0</div>
-      <div class="small">PARTIES GAGNÉES</div>
-    </div>
-  </div>
+  <h2>◈ MULTIJOUEUR</h2>
+  <button class="primary" onclick="createRoom()">+ CRÉER UN SALON</button>
+  <div style="height:14px"></div>
+  <label>REJOINDRE UN SALON AVEC UN CODE</label>
+  <input id="joinCode" type="text" maxlength="6"
+    placeholder="CODE DU SALON" style="text-transform:uppercase">
+  <button class="secondary" onclick="joinRoom()">REJOINDRE LA PARTIE</button>
+  <div id="roomMessage" class="message"></div>
 </section>
 
-<section class="panel" id="lobby">
-  <h2>CENTRE DE PARTIE</h2>
-  <button id="createRoom">＋ CRÉER UNE PARTIE</button>
-  <div class="small" style="text-align:center;margin:10px">OU REJOINDRE UNE PARTIE</div>
-  <input id="roomCodeInput" maxlength="6" placeholder="CODE DE LA PARTIE">
-  <button class="secondary" id="joinRoom">REJOINDRE</button>
+<section id="roomPanel" class="panel hidden">
+  <h2>◈ SALON ACTIF</h2>
+  <div class="small" style="text-align:center">CODE DE LA PARTIE</div>
+  <div id="roomCode" class="room-code">------</div>
+  <button class="secondary" onclick="copyRoomCode()">COPIER LE CODE</button>
+  <div style="height:16px"></div>
+  <h2>JOUEURS CONNECTÉS</h2>
+  <div id="playersList"></div>
+  <div style="height:12px"></div>
+  <button class="gold" onclick="markWin()">🏆 ENREGISTRER MA VICTOIRE</button>
+  <div style="height:9px"></div>
+  <button class="danger" onclick="leaveRoom()">QUITTER LE SALON</button>
 </section>
 
-<section class="panel hidden" id="game">
-  <h2>CENTRE DE COMMANDEMENT</h2>
-  <div class="row">
-    <div>
-      <div class="small">CODE DE PARTIE</div>
-      <div id="roomCodeDisplay">------</div>
-    </div>
-    <div>
-      <div class="small">PROCHAIN SIGNAL</div>
-      <div class="stat" id="timer">06:00</div>
-    </div>
-  </div>
-  <div id="status">Connexion...</div>
+<section class="panel">
+  <h2>◈ RADAR GPS</h2>
   <div id="map"></div>
-  <h2 style="margin-top:18px">JOUEURS</h2>
-  <div id="players"></div>
-  <div class="row" style="margin-top:12px">
-    <button class="secondary" id="locate">MA POSITION</button>
-    <button class="secondary" id="shareCode">COPIER LE CODE</button>
+  <div class="map-note">
+    La carte utilise OpenStreetMap. Autorise la géolocalisation pour afficher ta position.
+    Un signal de position est envoyé toutes les 6 minutes lorsque tu es dans un salon.
+    Les cercles représentent une zone de 40 mètres autour du dernier signal reçu.
   </div>
-  <button id="startGame">LANCER / ENVOYER LE SIGNAL</button>
-  <button class="secondary" id="declareWin">🏆 J'AI GAGNÉ</button>
-  <button class="danger" id="leaveRoom">QUITTER LA PARTIE</button>
+  <div style="height:12px"></div>
+  <button class="primary" onclick="startGPS()">ACTIVER MA POSITION GPS</button>
+  <div id="gpsMessage" class="message">GPS en attente…</div>
+</section>
+
+<section class="panel">
+  <h2>◈ SYSTÈME</h2>
+  <div class="small" id="systemMessage">Initialisation…</div>
 </section>
 
 </main>
 
-<footer>JARVIS SYSTEM · CACHE-CACHE IRL</footer>
+<footer> CACHE-CACHE IRL • JARVIS INTERFACE </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-import {
-  getAuth,
-  signInAnonymously,
-  onAuthStateChanged,
-  setPersistence,
-  browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+/* CONFIGURATION SUPABASE */
+const SUPABASE_URL = "https://rfbhgevbsmnjhnhrzdkj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pF_SX2sDxQZajiow7sL1fg_exwsYp_l";
 
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  onSnapshot,
-  serverTimestamp,
-  increment
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* CONFIGURATION FIREBASE */
-const firebaseConfig = {
-  apiKey: "AIzaSyC-Yplk81lIrB75RkTqb1_vIOpY-J_mPIQ",
-  authDomain: "cache-cache-irl-6daf5.firebaseapp.com",
-  projectId: "cache-cache-irl-6daf5",
-  storageBucket: "cache-cache-irl-6daf5.firebasestorage.app",
-  messagingSenderId: "103215805710",
-  appId: "1:103215805710:web:ff46d86964e05e8e19135f",
-  measurementId: "G-HJTVBEP996"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
-let uid = null;
-let profile = { name:"", avatar:"🥷" };
-let roomId = null;
-let isHost = false;
+let playerId = localStorage.getItem("cc_player_id");
+if (!playerId) {
+  playerId = crypto.randomUUID();
+  localStorage.setItem("cc_player_id", playerId);
+}
+
+let nickname = localStorage.getItem("cc_nickname") || "Joueur";
+let avatar = localStorage.getItem("cc_avatar") || "";
+let games = Number(localStorage.getItem("cc_games") || 0);
+let wins = Number(localStorage.getItem("cc_wins") || 0);
+let roomCode = localStorage.getItem("cc_room") || "";
 let myPosition = null;
-let map = null;
-let myMarker = null;
-let zoneCircle = null;
+let map, myMarker;
 let playerMarkers = {};
-let stopPlayers = null;
-let stopRoom = null;
-let watchId = null;
-let zoneInterval = null;
-let timerInterval = null;
-let lastZoneTime = null;
-let photoData = null;
-let ready = false;
+let playerCircles = {};
+let gpsWatch = null;
+let refreshTimer = null;
+let signalTimer = null;
+let lastSignalTime = 0;
 
-function status(message) {
-  $("status").textContent = message;
+/* CARTE */
+map = L.map("map").setView([46.6, 2.4], 6);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom:19,
+  attribution:"© OpenStreetMap"
+}).addTo(map);
+
+function updateProfileDisplay() {
+  $("displayName").textContent = nickname;
+  $("nickname").value = nickname;
+  $("games").textContent = games;
+  $("wins").textContent = wins;
+  if (avatar) $("avatarPreview").src = avatar;
 }
 
-function showAvatar(value) {
-  if (value.startsWith("data:image")) {
-    $("avatarPreview").src = value;
-  } else {
-    $("avatarPreview").src =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
-          <rect width="100%" height="100%" fill="#102b40"/>
-          <text x="50%" y="60%" text-anchor="middle" font-size="55">${value}</text>
-        </svg>`
-      );
-  }
-}
+updateProfileDisplay();
 
-function loadProfile() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("ccirl_profile") || "{}");
-    if (saved.name) profile.name = saved.name;
-    if (saved.avatar) profile.avatar = saved.avatar;
-  } catch (e) {}
-
-  $("pseudo").value = profile.name;
-  showAvatar(profile.avatar);
-}
-
-function compressPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const img = new Image();
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const scale = Math.min(160 / img.width, 160 / img.height, 1);
-
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        canvas.getContext("2d").drawImage(
-          img, 0, 0, canvas.width, canvas.height
-        );
-
-        resolve(canvas.toDataURL("image/jpeg", 0.45));
-      };
-
-      img.onerror = reject;
-      img.src = reader.result;
-    };
-
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-$("photoFile").onchange = async event => {
+$("photo").addEventListener("change", event => {
   const file = event.target.files[0];
   if (!file) return;
 
-  try {
-    photoData = await compressPhoto(file);
-    profile.avatar = photoData;
-    showAvatar(photoData);
-  } catch (e) {
-    alert("Impossible de charger cette photo.");
-  }
-};
-
-document.querySelectorAll(".avatarChoice").forEach(button => {
-  button.onclick = () => {
-    photoData = null;
-    profile.avatar = button.dataset.avatar;
-    showAvatar(profile.avatar);
-    $("photoFile").value = "";
-  };
-});
-
-async function saveUserProfile() {
-  await setDoc(doc(db, "users", uid), {
-    name: profile.name,
-    avatar: profile.avatar,
-    updatedAt: serverTimestamp()
-  }, { merge:true });
-}
-
-$("saveProfile").onclick = async () => {
-  const name = $("pseudo").value.trim();
-
-  if (name.length < 2) {
-    return alert("Choisis un pseudo de 2 caractères minimum.");
-  }
-
-  profile.name = name;
-
-  try {
-    localStorage.setItem("ccirl_profile", JSON.stringify(profile));
-
-    if (uid) {
-      await saveUserProfile();
-      await loadStats();
-    }
-
-    alert("Profil enregistré !");
-  } catch (e) {
-    alert("Erreur : " + e.message);
-  }
-};
-
-async function loadStats() {
-  if (!uid) return;
-
-  const snap = await getDoc(doc(db, "users", uid));
-
-  if (snap.exists()) {
-    const data = snap.data();
-    $("played").textContent = data.played || 0;
-    $("won").textContent = data.won || 0;
-  }
-}
-
-async function countPlayed() {
-  const key = "ccirl_played_" + roomId;
-  if (localStorage.getItem(key)) return;
-
-  await setDoc(doc(db, "users", uid), {
-    played: increment(1)
-  }, { merge:true });
-
-  localStorage.setItem(key, "1");
-  await loadStats();
-}
-
-async function countWin() {
-  if (!roomId) return;
-
-  const key = "ccirl_won_" + roomId;
-
-  if (localStorage.getItem(key)) {
-    return alert("Victoire déjà enregistrée !");
-  }
-
-  await setDoc(doc(db, "users", uid), {
-    won: increment(1)
-  }, { merge:true });
-
-  localStorage.setItem(key, "1");
-  await loadStats();
-  alert("🏆 Victoire enregistrée !");
-}
-
-function randomCode() {
-  return Math.random().toString(36).substring(2, 8).toUpperCase();
-}
-
-async function createRoom() {
-  if (!ready) return alert("Connexion en cours...");
-  if (!profile.name) return alert("Enregistre d'abord ton profil.");
-
-  const code = randomCode();
-  roomId = code;
-  isHost = true;
-
-  await setDoc(doc(db, "rooms", code), {
-    host: uid,
-    createdAt: serverTimestamp(),
-    started: false,
-    zoneLat: null,
-    zoneLng: null,
-    zoneAt: null
-  });
-
-  await enterRoom(code);
-}
-
-async function enterRoom(code) {
-  if (!ready) return alert("Connexion en cours...");
-  if (!profile.name) return alert("Enregistre d'abord ton profil.");
-
-  code = code.trim().toUpperCase();
-
-  if (code.length !== 6) {
-    return alert("Le code doit contenir 6 caractères.");
-  }
-
-  const roomRef = doc(db, "rooms", code);
-  const roomSnap = await getDoc(roomRef);
-
-  if (!roomSnap.exists()) {
-    return alert("Partie introuvable.");
-  }
-
-  roomId = code;
-  isHost = roomSnap.data().host === uid;
-
-  await setDoc(doc(db, "rooms", code, "players", uid), {
-    name: profile.name,
-    avatar: profile.avatar,
-    joinedAt: serverTimestamp(),
-    lat: null,
-    lng: null
-  }, { merge:true });
-
-  $("lobby").classList.add("hidden");
-  $("game").classList.remove("hidden");
-  $("roomCodeDisplay").textContent = code;
-
-  startMap();
-  startGPS();
-  await countPlayed();
-  listenToRoom();
-  startTimer();
-
-  status("Connecté à la partie !");
-  setTimeout(() => map.invalidateSize(), 300);
-}
-
-function startMap() {
-  if (map) return;
-
-  map = L.map("map").setView([48.8566, 2.3522], 16);
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom:19,
-    attribution:"© OpenStreetMap"
-  }).addTo(map);
-}
-
-function updateMyMarker() {
-  if (!map || !myPosition) return;
-
-  if (myMarker) {
-    myMarker.setLatLng([myPosition.lat, myPosition.lng]);
-  } else {
-    myMarker = L.circleMarker(
-      [myPosition.lat, myPosition.lng],
-      {
-        radius:9,
-        color:"#00eaff",
-        fillColor:"#00eaff",
-        fillOpacity:1
-      }
-    ).addTo(map).bindPopup("Ma position");
-  }
-}
-
-function showZone(lat, lng) {
-  if (!map) return;
-
-  if (zoneCircle) {
-    zoneCircle.setLatLng([lat, lng]);
-  } else {
-    zoneCircle = L.circle([lat, lng], {
-      radius:40,
-      color:"#ff405b",
-      fillColor:"#ff405b",
-      fillOpacity:0.15,
-      weight:2
-    }).addTo(map);
-  }
-}
-
-function startGPS() {
-  if (!navigator.geolocation) {
-    status("GPS indisponible.");
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Choisis une photo de moins de 5 Mo.");
     return;
   }
 
-  if (watchId !== null) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const max = 350;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      avatar = canvas.toDataURL("image/jpeg", 0.75);
+      $("avatarPreview").src = avatar;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
 
-  watchId = navigator.geolocation.watchPosition(async position => {
+window.saveProfile = async function() {
+  nickname = $("nickname").value.trim() || "Joueur";
+  localStorage.setItem("cc_nickname", nickname);
+  localStorage.setItem("cc_avatar", avatar);
+  updateProfileDisplay();
+
+  if (roomCode) await savePlayer();
+  $("systemMessage").textContent = "Profil enregistré.";
+};
+
+/* ENREGISTREMENT JOUEUR */
+async function savePlayer() {
+  if (!roomCode) return;
+
+  const data = {
+    id:playerId,
+    room_code:roomCode,
+    nickname,
+    avatar,
+    games,
+    wins,
+    updated_at:new Date().toISOString()
+  };
+
+  if (myPosition) {
+    data.lat = myPosition.lat;
+    data.lng = myPosition.lng;
+  }
+
+  const { error } = await supabase
+    .from("players")
+    .upsert(data, { onConflict:"id" });
+
+  if (error) showError(error.message);
+}
+
+/* CRÉER UN SALON */
+window.createRoom = async function() {
+  const code = Math.random().toString(36).substring(2,8).toUpperCase();
+
+  $("roomMessage").textContent = "Création du salon…";
+
+  const { error } = await supabase.from("rooms").insert({
+    code,
+    host_id:playerId
+  });
+
+  if (error) {
+    $("roomMessage").textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  roomCode = code;
+  localStorage.setItem("cc_room", roomCode);
+  await savePlayer();
+  showRoom();
+  startRoomUpdates();
+  $("roomMessage").textContent = "Salon créé ! Partage le code avec tes amis.";
+};
+
+/* REJOINDRE UN SALON */
+window.joinRoom = async function() {
+  const code = $("joinCode").value.trim().toUpperCase();
+
+  if (!code) {
+    $("roomMessage").textContent = "Entre un code de salon.";
+    return;
+  }
+
+  $("roomMessage").textContent = "Recherche du salon…";
+
+  const { data, error } = await supabase
+    .from("rooms")
+    .select("code")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (error || !data) {
+    $("roomMessage").textContent = "Salon introuvable.";
+    return;
+  }
+
+  roomCode = code;
+  localStorage.setItem("cc_room", roomCode);
+  await savePlayer();
+  showRoom();
+  startRoomUpdates();
+  $("roomMessage").textContent = "Tu as rejoint le salon !";
+};
+
+function showRoom() {
+  $("roomPanel").classList.remove("hidden");
+  $("roomCode").textContent = roomCode;
+}
+
+window.copyRoomCode = async function() {
+  try {
+    await navigator.clipboard.writeText(roomCode);
+    $("roomMessage").textContent = "Code copié !";
+  } catch {
+    $("roomMessage").textContent = "Ton code : " + roomCode;
+  }
+};
+
+/* LISTE DES JOUEURS */
+async function loadPlayers() {
+  if (!roomCode) return;
+
+  const { data, error } = await supabase
+    .from("players")
+    .select("*")
+    .eq("room_code", roomCode);
+
+  if (error) {
+    showError(error.message);
+    return;
+  }
+
+  $("playersList").innerHTML = "";
+
+  for (const player of (data || [])) {
+    const item = document.createElement("div");
+    item.className = "player";
+
+    const img = document.createElement("img");
+    img.src = player.avatar || 
+      "https://api.dicebear.com/9.x/bottts/svg?seed=" +
+      encodeURIComponent(player.nickname || "player");
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = player.nickname || "Joueur";
+    const detail = document.createElement("small");
+    detail.textContent = player.id === playerId ? "Toi" : "Joueur";
+
+    info.append(name, detail);
+    item.append(img, info);
+    $("playersList").append(item);
+
+    if (player.lat != null && player.lng != null) {
+      updatePlayerOnMap(player);
+    }
+  }
+}
+
+function updatePlayerOnMap(player) {
+  const id = player.id;
+  const position = [player.lat, player.lng];
+
+  if (!playerMarkers[id]) {
+    playerMarkers[id] = L.marker(position).addTo(map);
+  } else {
+    playerMarkers[id].setLatLng(position);
+  }
+
+  playerMarkers[id].bindPopup(
+    String(player.nickname || "Joueur")
+  );
+
+  if (id !== playerId) {
+    if (!playerCircles[id]) {
+      playerCircles[id] = L.circle(position, {
+        radius:40,
+        color:"#00e5ff",
+        fillColor:"#00e5ff",
+        fillOpacity:0.13,
+        weight:2
+      }).addTo(map);
+    } else {
+      playerCircles[id].setLatLng(position);
+    }
+  }
+}
+
+/* GPS */
+window.startGPS = function() {
+  if (!navigator.geolocation) {
+    $("gpsMessage").textContent = "GPS non disponible sur cet appareil.";
+    return;
+  }
+
+  if (gpsWatch !== null) {
+    $("gpsMessage").textContent = "GPS déjà activé.";
+    return;
+  }
+
+  $("gpsMessage").textContent = "Demande d'autorisation GPS…";
+
+  gpsWatch = navigator.geolocation.watchPosition(async position => {
     myPosition = {
       lat:position.coords.latitude,
       lng:position.coords.longitude
     };
 
-    updateMyMarker();
+    const coords = [myPosition.lat, myPosition.lng];
 
-    if (roomId) {
-      try {
-        await setDoc(doc(db, "rooms", roomId, "players", uid), {
-          name:profile.name,
-          avatar:profile.avatar,
-          lat:myPosition.lat,
-          lng:myPosition.lng,
-          lastSeen:serverTimestamp()
-        }, { merge:true });
-      } catch (e) {
-        console.error(e);
-      }
+    if (!myMarker) {
+      myMarker = L.marker(coords).addTo(map).bindPopup("Ma position");
+      map.setView(coords, 16);
+    } else {
+      myMarker.setLatLng(coords);
     }
-  }, () => {
-    status("Autorise la localisation dans les réglages.");
+
+    $("gpsMessage").textContent =
+      "Position GPS active • précision " +
+      Math.round(position.coords.accuracy) + " m";
+
+    if (roomCode) {
+      await savePlayer();
+      await sendSignalIfDue();
+    }
+  }, error => {
+    $("gpsMessage").textContent = "GPS : " + error.message;
+    gpsWatch = null;
   }, {
     enableHighAccuracy:true,
-    maximumAge:3000,
-    timeout:15000
+    maximumAge:5000,
+    timeout:20000
   });
-}
+};
 
-function listenToRoom() {
-  if (stopPlayers) stopPlayers();
-  if (stopRoom) stopRoom();
+/* SIGNAUX TOUTES LES 6 MINUTES */
+async function sendSignalIfDue() {
+  if (!roomCode || !myPosition) return;
 
-  stopPlayers = onSnapshot(
-    collection(db, "rooms", roomId, "players"),
-    snapshot => {
-      $("players").innerHTML = "";
-      const seen = new Set();
+  const now = Date.now();
+  if (now - lastSignalTime < 6 * 60 * 1000) return;
 
-      snapshot.forEach(playerDoc => {
-        const p = playerDoc.data();
-        const id = playerDoc.id;
-        seen.add(id);
-
-        const div = document.createElement("div");
-        div.className = "player";
-
-        if ((p.avatar || "").startsWith("data:image")) {
-          const img = document.createElement("img");
-          img.src = p.avatar;
-          div.appendChild(img);
-        } else {
-          const emoji = document.createElement("span");
-          emoji.className = "emoji";
-          emoji.textContent = p.avatar || "🥷";
-          div.appendChild(emoji);
-        }
-
-        const name = document.createElement("strong");
-        name.textContent = (p.name || "Joueur") + (id === uid ? " (Moi)" : "");
-        div.appendChild(name);
-        $("players").appendChild(div);
-
-        if (id !== uid && p.lat != null && p.lng != null) {
-          if (playerMarkers[id]) {
-            playerMarkers[id].setLatLng([p.lat, p.lng]);
-          } else {
-            playerMarkers[id] = L.circleMarker([p.lat, p.lng], {
-              radius:7,
-              color:"#ffbd36",
-              fillColor:"#ffbd36",
-              fillOpacity:1
-            }).addTo(map);
-          }
-
-          playerMarkers[id].bindTooltip(p.name || "Joueur");
-        }
-      });
-
-      Object.keys(playerMarkers).forEach(id => {
-        if (!seen.has(id)) {
-          map.removeLayer(playerMarkers[id]);
-          delete playerMarkers[id];
-        }
-      });
-    }
-  );
-
-  stopRoom = onSnapshot(doc(db, "rooms", roomId), snapshot => {
-    if (!snapshot.exists()) {
-      status("Partie introuvable.");
-      return;
-    }
-
-    const data = snapshot.data();
-
-    if (data.zoneLat != null && data.zoneLng != null) {
-      showZone(data.zoneLat, data.zoneLng);
-      if (data.zoneAt?.toDate) {
-        lastZoneTime = data.zoneAt.toDate();
-      }
-    }
-
-    if (data.started) {
-      status("Partie lancée ! Signal de position actif.");
-    }
+  const { error } = await supabase.from("signals").insert({
+    room_code:roomCode,
+    player_id:playerId,
+    lat:myPosition.lat,
+    lng:myPosition.lng
   });
-}
 
-async function sendZone() {
-  if (!roomId) return;
-
-  if (!isHost) {
-    status("Seul le créateur envoie le signal.");
+  if (error) {
+    showError(error.message);
     return;
   }
 
-  if (!myPosition) {
-    status("En attente de ta position GPS...");
-    return;
-  }
-
-  try {
-    await updateDoc(doc(db, "rooms", roomId), {
-      started:true,
-      zoneLat:myPosition.lat,
-      zoneLng:myPosition.lng,
-      zoneAt:serverTimestamp()
-    });
-
-    showZone(myPosition.lat, myPosition.lng);
-    lastZoneTime = new Date();
-    status("Signal envoyé à tous les joueurs !");
-  } catch (e) {
-    status("Erreur : " + e.message);
-  }
+  lastSignalTime = now;
+  localStorage.setItem("cc_last_signal", String(lastSignalTime));
 }
 
-function startAutomaticSignal() {
-  if (!isHost) {
-    return alert("Seul le créateur peut lancer la mission.");
+/* ACTUALISATION DES SIGNAUX */
+async function loadSignals() {
+  if (!roomCode) return;
+
+  const { data, error } = await supabase
+    .from("signals")
+    .select("*")
+    .eq("room_code", roomCode)
+    .order("created_at", { ascending:false })
+    .limit(50);
+
+  if (error) return;
+
+  const latest = {};
+  for (const signal of (data || [])) {
+    if (!latest[signal.player_id]) latest[signal.player_id] = signal;
   }
 
-  clearInterval(zoneInterval);
-  sendZone();
-  zoneInterval = setInterval(sendZone, 360000);
-}
+  for (const signal of Object.values(latest)) {
+    if (signal.player_id === playerId) continue;
 
-function startTimer() {
-  clearInterval(timerInterval);
-
-  timerInterval = setInterval(() => {
-    if (!lastZoneTime) {
-      $("timer").textContent = "06:00";
-      return;
-    }
-
-    const elapsed = Math.floor((Date.now() - lastZoneTime.getTime()) / 1000);
-    const remaining = Math.max(0, 360 - elapsed);
-
-    $("timer").textContent =
-      String(Math.floor(remaining / 60)).padStart(2, "0") + ":" +
-      String(remaining % 60).padStart(2, "0");
-  }, 1000);
-}
-
-$("createRoom").onclick = async () => {
-  try {
-    await createRoom();
-  } catch (e) {
-    alert("Erreur : " + e.message);
-  }
-};
-
-$("joinRoom").onclick = async () => {
-  try {
-    isHost = false;
-    await enterRoom($("roomCodeInput").value);
-  } catch (e) {
-    alert("Erreur : " + e.message);
-  }
-};
-
-$("startGame").onclick = startAutomaticSignal;
-
-$("locate").onclick = () => {
-  if (!myPosition) return alert("GPS en cours de recherche.");
-  map.setView([myPosition.lat, myPosition.lng], 18);
-};
-
-$("shareCode").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(roomId);
-    status("Code copié !");
-  } catch (e) {
-    alert("Code de la partie : " + roomId);
-  }
-};
-
-$("declareWin").onclick = countWin;
-
-$("leaveRoom").onclick = async () => {
-  if (roomId && uid) {
-    try {
-      await deleteDoc(doc(db, "rooms", roomId, "players", uid));
-    } catch (e) {
-      console.error(e);
+    const position = [signal.lat, signal.lng];
+    if (!playerCircles[signal.player_id]) {
+      playerCircles[signal.player_id] = L.circle(position, {
+        radius:40,
+        color:"#ff405d",
+        fillColor:"#ff405d",
+        fillOpacity:0.15,
+        weight:2
+      }).addTo(map);
+    } else {
+      playerCircles[signal.player_id].setLatLng(position);
     }
   }
+}
 
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId);
-  }
+/* RAFRAÎCHISSEMENT DU SALON */
+function startRoomUpdates() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  if (signalTimer) clearInterval(signalTimer);
 
-  watchId = null;
-  clearInterval(zoneInterval);
-  clearInterval(timerInterval);
+  loadPlayers();
+  loadSignals();
 
-  if (stopPlayers) stopPlayers();
-  if (stopRoom) stopRoom();
+  refreshTimer = setInterval(async () => {
+    await loadPlayers();
+    await loadSignals();
+  }, 5000);
 
-  if (map) map.remove();
+  signalTimer = setInterval(sendSignalIfDue, 10000);
+}
 
-  map = null;
-  myMarker = null;
-  zoneCircle = null;
+window.leaveRoom = async function() {
+  if (!roomCode) return;
+
+  const oldRoom = roomCode;
+
+  await supabase.from("players")
+    .delete()
+    .eq("id", playerId);
+
+  roomCode = "";
+  localStorage.removeItem("cc_room");
+
+  if (refreshTimer) clearInterval(refreshTimer);
+  if (signalTimer) clearInterval(signalTimer);
+
+  $("roomPanel").classList.add("hidden");
+  $("roomMessage").textContent = "Tu as quitté le salon.";
+
+  Object.values(playerMarkers).forEach(marker => map.removeLayer(marker));
+  Object.values(playerCircles).forEach(circle => map.removeLayer(circle));
   playerMarkers = {};
-  roomId = null;
-  lastZoneTime = null;
-
-  $("game").classList.add("hidden");
-  $("lobby").classList.remove("hidden");
+  playerCircles = {};
 };
 
-/* INITIALISATION AUTOMATIQUE */
-loadProfile();
+/* STATISTIQUES */
+window.markWin = async function() {
+  if (!roomCode) return;
 
-async function initializePlayer() {
-  try {
-    await setPersistence(auth, browserLocalPersistence);
-    await signInAnonymously(auth);
-  } catch (error) {
-    console.error(error);
-    alert("Connexion automatique impossible : " + error.message);
+  games++;
+  wins++;
+
+  localStorage.setItem("cc_games", String(games));
+  localStorage.setItem("cc_wins", String(wins));
+
+  updateProfileDisplay();
+  await savePlayer();
+
+  $("roomMessage").textContent =
+    "Victoire enregistrée dans tes statistiques !";
+};
+
+/* ERREURS */
+function showError(message) {
+  $("systemMessage").textContent = "Erreur : " + message;
+}
+
+/* DÉMARRAGE */
+async function init() {
+  $("systemMessage").textContent = "Connexion à Supabase…";
+
+  if (roomCode) {
+    const { data, error } = await supabase
+      .from("rooms")
+      .select("code")
+      .eq("code", roomCode)
+      .maybeSingle();
+
+    if (!error && data) {
+      await savePlayer();
+      showRoom();
+      startRoomUpdates();
+    } else {
+      roomCode = "";
+      localStorage.removeItem("cc_room");
+    }
+  }
+
+  $("systemMessage").textContent =
+    "Système prêt • Supabase connecté • Carte OpenStreetMap";
+
+  if (localStorage.getItem("cc_last_signal")) {
+    lastSignalTime = Number(localStorage.getItem("cc_last_signal"));
   }
 }
 
-onAuthStateChanged(auth, async user => {
-  if (!user) return;
-
-  uid = user.uid;
-  ready = true;
-
-  try {
-    const userRef = doc(db, "users", uid);
-    const userSnap = await getDoc(userRef);
-
-    if (userSnap.exists()) {
-      const saved = userSnap.data();
-
-      if (!profile.name && saved.name) {
-        profile.name = saved.name;
-        profile.avatar = saved.avatar || "🥷";
-        $("pseudo").value = profile.name;
-        showAvatar(profile.avatar);
-        localStorage.setItem("ccirl_profile", JSON.stringify(profile));
-      }
-    }
-
-    if (profile.name) await saveUserProfile();
-    await loadStats();
-  } catch (e) {
-    console.error(e);
-    alert("Erreur de base de données : " + e.message);
-  }
-});
-
-initializePlayer();
+init();
 </script>
 </body>
 </html>
