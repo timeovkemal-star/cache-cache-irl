@@ -5,103 +5,112 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CACHE-CACHE IRL</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131a;color:white;font-family:Arial,sans-serif}
-header{padding:20px;background:#191f2a;border-bottom:1px solid #303948}
-h1{color:#c5f45b;margin:0;font-size:25px}
-main{padding:16px;max-width:750px;margin:auto}
-.card{background:#1b2230;border:1px solid #303b4c;border-radius:17px;padding:17px;margin:14px 0}
-button{background:#c5f45b;color:#111827;border:0;border-radius:10px;padding:13px;font-weight:bold;margin:5px 0;width:100%;font-size:15px}
-button.secondary{background:#303b4c;color:white}
-input,select{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #445064;background:#111722;color:white}
-#map{height:350px;border-radius:14px;overflow:hidden}
-.small{color:#aab5c5;font-size:13px}
-.avatar{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#303b4c}
+body{margin:0;background:#10141c;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191f2b;text-align:center}
+h1{color:#b7f34a;margin:0}
+main{padding:16px;max-width:700px;margin:auto}
+.card{background:#1b2330;padding:17px;border-radius:16px;margin:14px 0}
+button{background:#b7f34a;color:#10141c;border:0;padding:14px;border-radius:10px;font-weight:bold;width:100%;margin-top:9px}
+button.secondary{background:#303c4d;color:white}
+input,select{width:100%;padding:13px;border-radius:9px;border:0;margin:7px 0;background:#303c4d;color:white}
+#map{height:320px;border-radius:13px}
+small{color:#b8c2d1}
+#message{color:#b7f34a;overflow-wrap:anywhere}
+img.avatar{width:65px;height:65px;border-radius:50%;object-fit:cover}
 .hidden{display:none}
 </style>
 </head>
+
 <body>
 <header>
 <h1>📍 CACHE-CACHE IRL</h1>
-<p class="small">Le cache-cache géant commence ici.</p>
+<small>Le cache-cache grandeur nature</small>
 </header>
+
 <main>
-<section class="card" id="login">
-<h2>Bienvenue 👋</h2>
-<p>Connecte-toi pour jouer avec tes amis.</p>
-<button onclick="login()">Continuer avec Google</button>
-<p id="message" class="small"></p>
-</section>
 
-<section id="app" class="hidden">
 <div class="card">
-<img id="avatar" class="avatar" alt="Avatar">
-<h2 id="playerName">Joueur</h2>
-<p class="small">Mon profil</p>
-<input id="nameInput" placeholder="Ton pseudo">
-<input type="file" id="avatarInput" accept="image/*">
-<button onclick="saveProfile()">Enregistrer mon profil</button>
-<p id="stats">Parties : 0 · Victoires : 0</p>
-<button class="secondary" onclick="logout()">Déconnexion</button>
+<h2>👤 Mon compte</h2>
+<div id="account">
+<button id="google">Continuer avec Google</button>
+</div>
+<p id="message"></p>
+</div>
+
+<div id="app" class="hidden">
+
+<div class="card">
+<h2>Mon profil</h2>
+<img id="avatar" class="avatar" alt="Photo de profil">
+<p id="username"></p>
+<input id="newname" placeholder="Ton pseudo">
+<input id="photo" type="file" accept="image/*">
+<button id="saveprofile">Enregistrer mon profil</button>
+<p id="stats"></p>
 </div>
 
 <div class="card">
-<h2>🎮 Jouer</h2>
-<button onclick="createGame()">Créer une partie</button>
-<input id="gameCode" placeholder="Code de la partie">
-<button class="secondary" onclick="joinGame()">Rejoindre une partie</button>
-<p id="gameMessage" class="small"></p>
-</div>
-
-<div id="game" class="hidden">
-<div class="card">
-<h2>Partie en cours</h2>
-<p>Code : <strong id="currentCode"></strong></p>
-<p class="small">Choisis ton rôle :</p>
+<h2>🎮 Partie</h2>
+<button id="create">Créer une partie</button>
+<input id="code" placeholder="Code de la partie">
+<button id="join" class="secondary">Rejoindre une partie</button>
+<p id="gameinfo">Aucune partie en cours</p>
 <select id="role">
-<option value="cacheur">Je suis un cacheur</option>
-<option value="chercheur">Je suis un chercheur</option>
+<option value="cacheur">🙈 Cacheur</option>
+<option value="chercheur">🔎 Chercheur</option>
 </select>
-<button onclick="saveRole()">Valider mon rôle</button>
-<h3>Joueurs</h3>
-<div id="players">En attente des joueurs...</div>
+<button id="saverole" class="secondary">Choisir mon rôle</button>
+<button id="finish" class="secondary">Terminer la partie</button>
 </div>
 
 <div class="card">
 <h2>🗺️ Carte des joueurs</h2>
 <div id="map"></div>
-<p class="small">Zone de position : 40 mètres de diamètre. Les positions sont actualisées toutes les 6 minutes lorsque l'application est ouverte.</p>
-<button onclick="sharePosition()">Partager ma position</button>
+<p><small>Ta position est partagée toutes les 6 minutes.</small></p>
+<button id="locate">Partager ma position maintenant</button>
 </div>
 
 <div class="card">
-<h2>📸 Photos</h2>
-<p class="small">Rappel photo toutes les 10 minutes pendant la partie.</p>
-<input type="file" id="photoInput" accept="image/*">
-<button onclick="sendPhoto()">Envoyer une photo</button>
+<h2>📸 Envoyer une photo</h2>
+<input id="gamephoto" type="file" accept="image/*">
+<button id="sendphoto">Envoyer la photo</button>
 <div id="photos"></div>
 </div>
+
+<button id="logout" class="secondary">Déconnexion</button>
+
 </div>
-</section>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,updateDoc,onSnapshot,collection,addDoc,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,GoogleAuthProvider,signInWithRedirect,
+getRedirectResult,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getFirestore,doc,setDoc,getDoc,collection,
+addDoc,onSnapshot,updateDoc,increment,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey:"AIzaSyC-Yplk81lIrB75RkTqb1_vIOp-YJ_mPIQ",
-authDomain:"cache-cache-irl-6daf5.firebaseapp.com",
-projectId:"cache-cache-irl-6daf5",
-storageBucket:"cache-cache-irl-6daf5.firebasestorage.app",
-messagingSenderId:"103215805710",
-appId:"1:103215805710:web:ff46d86964e05e8e19135f",
-measurementId:"G-HJTVBEP996"
+apiKey: "AIzaSyC-Yplk81lIrB75RkTqb1_vIOp-YJ_mPIQ",
+authDomain: "cache-cache-irl-6daf5.firebaseapp.com",
+projectId: "cache-cache-irl-6daf5",
+storageBucket: "cache-cache-irl-6daf5.firebasestorage.app",
+messagingSenderId: "103215805710",
+appId: "1:103215805710:web:ff46d86964e05e8e19135f",
+measurementId: "G-HJTVBEP996"
 };
 
 const appFirebase=initializeApp(firebaseConfig);
@@ -109,162 +118,233 @@ const auth=getAuth(appFirebase);
 const db=getFirestore(appFirebase);
 const provider=new GoogleAuthProvider();
 
-let user=null,gameCode=null,map=null,myMarker=null,circles=[];
-let playerUnsubscribe=null,photoUnsubscribe=null;
-let lastPosition=null;
+let user=null;
+let gameId=null;
+let stopPlayers=null;
+let stopPhotos=null;
+let map=null;
+let markers={};
+let myMarker=null;
+let myCircle=null;
 
-window.login=()=>signInWithRedirect(auth,provider);
-window.logout=()=>signOut(auth);
+const $=id=>document.getElementById(id);
+function message(t){$("message").textContent=t;}
 
-getRedirectResult(auth).catch(e=>showMessage(e.message));
+$("google").addEventListener("click",async()=>{
+try{
+message("Ouverture de Google...");
+await signInWithRedirect(auth,provider);
+}catch(e){
+message("Erreur Google : "+e.code+" - "+e.message);
+}
+});
+
+getRedirectResult(auth).catch(e=>{
+message("Erreur Google : "+e.code+" - "+e.message);
+});
 
 onAuthStateChanged(auth,async u=>{
 user=u;
-document.getElementById("login").classList.toggle("hidden",!!u);
-document.getElementById("app").classList.toggle("hidden",!u);
-if(!u)return;
-const ref=doc(db,"users",u.uid);
-const snap=await getDoc(ref);
-if(!snap.exists()){
-await setDoc(ref,{name:u.displayName||"Joueur",photo:u.photoURL||"",gamesPlayed:0,wins:0,losses:0});
-}
-loadProfile();
+if(!u){
+$("app").classList.add("hidden");
+$("account").innerHTML='<button id="google">Continuer avec Google</button>';
+$("google").addEventListener("click",async()=>{
+try{
+message("Ouverture de Google...");
+await signInWithRedirect(auth,provider);
+}catch(e){message("Erreur : "+e.message);}
 });
+return;
+}
 
-function showMessage(t){document.getElementById("message").textContent=t;}
+$("account").innerHTML="Connecté avec Google ✅";
+$("app").classList.remove("hidden");
+message("Bienvenue !");
+await loadProfile();
+startMap();
+});
 
 async function loadProfile(){
-const s=await getDoc(doc(db,"users",user.uid));
-if(!s.exists())return;
-const d=s.data();
-document.getElementById("playerName").textContent=d.name||"Joueur";
-document.getElementById("nameInput").value=d.name||"";
-document.getElementById("avatar").src=d.photo||user.photoURL||"";
-document.getElementById("stats").textContent=`Parties : ${d.gamesPlayed||0} · Victoires : ${d.wins||0}`;
+const ref=doc(db,"users",user.uid);
+const snap=await getDoc(ref);
+let data=snap.exists()?snap.data():{name:user.displayName||"Joueur",games:0,wins:0};
+
+if(!snap.exists()) await setDoc(ref,data);
+
+$("username").textContent=data.name;
+$("newname").value=data.name;
+$("avatar").src=data.photo||user.photoURL||"https://placehold.co/100x100?text=👤";
+$("stats").textContent=`Parties : ${data.games||0} | Victoires : ${data.wins||0}`;
 }
 
-async function compressImage(file){
-return new Promise(resolve=>{
-const img=new Image(),url=URL.createObjectURL(file);
+$("saveprofile").onclick=async()=>{
+try{
+let data={name:$("newname").value.trim()||"Joueur"};
+const file=$("photo").files[0];
+
+if(file){
+const photo=await compressImage(file);
+data.photo=photo;
+}
+
+await setDoc(doc(db,"users",user.uid),data,{merge:true});
+await loadProfile();
+message("Profil enregistré !");
+}catch(e){message("Erreur profil : "+e.message);}
+};
+
+function compressImage(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>{
+const img=new Image();
 img.onload=()=>{
 const canvas=document.createElement("canvas");
-const scale=Math.min(1,300/Math.max(img.width,img.height));
-canvas.width=img.width*scale;canvas.height=img.height*scale;
+const scale=Math.min(300/img.width,300/img.height,1);
+canvas.width=img.width*scale;
+canvas.height=img.height*scale;
 canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-URL.revokeObjectURL(url);
-resolve(canvas.toDataURL("image/jpeg",.55));
+resolve(canvas.toDataURL("image/jpeg",0.5));
 };
-img.src=url;
+img.onerror=reject;
+img.src=reader.result;
+};
+reader.onerror=reject;
+reader.readAsDataURL(file);
 });
 }
-
-window.saveProfile=async()=>{
-if(!user)return;
-let photo=document.getElementById("avatar").src;
-const file=document.getElementById("avatarInput").files[0];
-if(file)photo=await compressImage(file);
-const name=document.getElementById("nameInput").value.trim()||"Joueur";
-await updateDoc(doc(db,"users",user.uid),{name,photo});
-loadProfile();
-alert("Profil enregistré !");
-};
-
-window.createGame=async()=>{
-const code=Math.random().toString(36).substring(2,8).toUpperCase();
-await setDoc(doc(db,"games",code),{host:user.uid,status:"waiting",createdAt:serverTimestamp()});
-await enterGame(code);
-};
-
-window.joinGame=async()=>{
-const code=document.getElementById("gameCode").value.trim().toUpperCase();
-if(!code)return alert("Entre un code !");
-const s=await getDoc(doc(db,"games",code));
-if(!s.exists())return alert("Partie introuvable !");
-await enterGame(code);
-};
-
-async function enterGame(code){
-gameCode=code;
-const u=(await getDoc(doc(db,"users",user.uid))).data();
-await setDoc(doc(db,"games",code,"players",user.uid),{
-name:u.name,photo:u.photo||"",role:"cacheur",lat:null,lng:null
-});
-document.getElementById("game").classList.remove("hidden");
-document.getElementById("currentCode").textContent=code;
-startMap();
-listenPlayers();
-listenPhotos();
-document.getElementById("gameMessage").textContent="Partie ouverte !";
-}
-
-window.saveRole=async()=>{
-await updateDoc(doc(db,"games",gameCode,"players",user.uid),{role:document.getElementById("role").value});
-};
 
 function startMap(){
-if(map){map.remove();map=null;}
-map=L.map("map").setView([49.5,3.3],15);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
-setTimeout(()=>map.invalidateSize(),300);
+if(map)return;
+map=L.map("map").setView([48.85,2.35],13);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+attribution:"© OpenStreetMap"
+}).addTo(map);
+setTimeout(()=>map.invalidateSize(),500);
 }
 
-function listenPlayers(){
-if(playerUnsubscribe)playerUnsubscribe();
-playerUnsubscribe=onSnapshot(collection(db,"games",gameCode,"players"),snap=>{
-document.getElementById("players").innerHTML="";
-circles.forEach(c=>map.removeLayer(c));circles=[];
-snap.forEach(p=>{
-const d=p.data();
-const el=document.createElement("p");
-el.textContent=(d.name||"Joueur")+" — "+(d.role||"");
-document.getElementById("players").appendChild(el);
-if(d.lat&&d.lng){
-const marker=L.marker([d.lat,d.lng]).addTo(map).bindPopup(d.name||"Joueur");
-circles.push(L.circle([d.lat,d.lng],{radius:20,color:"#c5f45b",fillOpacity:.12}).addTo(map));
-if(p.id===user.uid)myMarker=marker;
+$("create").onclick=async()=>{
+try{
+const code=Math.random().toString(36).substring(2,7).toUpperCase();
+const ref=await addDoc(collection(db,"games"),{
+code,owner:user.uid,createdAt:serverTimestamp(),active:true
+});
+gameId=ref.id;
+await joinGame();
+$("gameinfo").textContent="Partie créée ! Code : "+code;
+}catch(e){message("Erreur : "+e.message);}
+};
+
+$("join").onclick=async()=>{
+try{
+const code=$("code").value.trim().toUpperCase();
+if(!code)return message("Entre un code !");
+const snap=await getDoc(collection(db,"games").doc);
+}catch(e){}
+try{
+const {query,where,getDocs}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+const q=query(collection(db,"games"),where("code","==",$("code").value.trim().toUpperCase()));
+const result=await getDocs(q);
+if(result.empty)return message("Partie introuvable !");
+gameId=result.docs[0].id;
+await joinGame();
+}catch(e){message("Erreur : "+e.message);}
+};
+
+async function joinGame(){
+await setDoc(doc(db,"games",gameId,"players",user.uid),{
+name:user.displayName||"Joueur",
+role:$("role").value,
+lat:null,lng:null
+},{merge:true});
+$("gameinfo").textContent="Partie en cours : "+gameId;
+listenGame();
 }
+
+$("saverole").onclick=async()=>{
+if(!gameId)return message("Rejoins une partie avant !");
+await updateDoc(doc(db,"games",gameId,"players",user.uid),{role:$("role").value});
+message("Rôle enregistré !");
+};
+
+function listenGame(){
+if(stopPlayers)stopPlayers();
+if(stopPhotos)stopPhotos();
+
+stopPlayers=onSnapshot(collection(db,"games",gameId,"players"),snap=>{
+snap.forEach(d=>{
+const p=d.data();
+if(p.lat==null||p.lng==null)return;
+const pos=[p.lat,p.lng];
+if(!markers[d.id]){
+markers[d.id]=L.marker(pos).addTo(map).bindPopup(p.name+" - "+p.role);
+}else{
+markers[d.id].setLatLng(pos);
+markers[d.id].setPopupContent(p.name+" - "+p.role);
+}
+});
+});
+
+stopPhotos=onSnapshot(collection(db,"games",gameId,"photos"),snap=>{
+$("photos").innerHTML="";
+snap.forEach(d=>{
+const p=d.data();
+const img=document.createElement("img");
+img.src=p.image;
+img.style.width="100%";
+img.style.borderRadius="10px";
+$("photos").appendChild(img);
 });
 });
 }
 
-window.sharePosition=()=>{
-if(!navigator.geolocation)return alert("GPS indisponible.");
+async function sharePosition(){
+if(!user||!gameId)return message("Rejoins une partie avant !");
+if(!navigator.geolocation)return message("GPS indisponible !");
 navigator.geolocation.getCurrentPosition(async pos=>{
-lastPosition={lat:pos.coords.latitude,lng:pos.coords.longitude};
-await updateDoc(doc(db,"games",gameCode,"players",user.uid),lastPosition);
-map.setView([lastPosition.lat,lastPosition.lng],17);
-},()=>alert("Autorise la localisation dans les réglages de ton navigateur."),{enableHighAccuracy:true});
-};
-
-setInterval(()=>{
-if(user&&gameCode&&document.visibilityState==="visible")window.sharePosition();
-},360000);
-
-window.sendPhoto=async()=>{
-const file=document.getElementById("photoInput").files[0];
-if(!file)return alert("Choisis une photo.");
-const photo=await compressImage(file);
-await addDoc(collection(db,"games",gameCode,"photos"),{uid:user.uid,photo,createdAt:serverTimestamp()});
-alert("Photo envoyée !");
-};
-
-function listenPhotos(){
-if(photoUnsubscribe)photoUnsubscribe();
-photoUnsubscribe=onSnapshot(collection(db,"games",gameCode,"photos"),snap=>{
-const box=document.getElementById("photos");box.innerHTML="";
-snap.forEach(p=>{
-const d=p.data(),img=document.createElement("img");
-img.src=d.photo;img.style.width="100px";img.style.margin="5px";img.style.borderRadius="10px";
-box.appendChild(img);
-});
-});
+try{
+const lat=pos.coords.latitude;
+const lng=pos.coords.longitude;
+await updateDoc(doc(db,"games",gameId,"players",user.uid),{lat,lng});
+if(myMarker)map.removeLayer(myMarker);
+if(myCircle)map.removeLayer(myCircle);
+myMarker=L.marker([lat,lng]).addTo(map).bindPopup("Ma position");
+myCircle=L.circle([lat,lng],{radius:20,color:"#b7f34a"}).addTo(map);
+map.setView([lat,lng],16);
+message("Position partagée !");
+}catch(e){message("Erreur GPS : "+e.message);}
+},e=>message("Erreur GPS : "+e.message),{enableHighAccuracy:true});
 }
 
-setInterval(()=>{
-if(user&&gameCode&&document.visibilityState==="visible"){
-alert("📸 Petit rappel : pensez à envoyer votre photo !");
-}
-},600000);
+$("locate").onclick=sharePosition;
+setInterval(()=>{if(gameId)sharePosition();},6*60*1000);
+
+$("sendphoto").onclick=async()=>{
+try{
+if(!gameId)return message("Rejoins une partie avant !");
+const file=$("gamephoto").files[0];
+if(!file)return message("Choisis une photo !");
+const image=await compressImage(file);
+await addDoc(collection(db,"games",gameId,"photos"),{
+image,uid:user.uid,createdAt:serverTimestamp()
+});
+message("Photo envoyée !");
+}catch(e){message("Erreur photo : "+e.message);}
+};
+
+$("finish").onclick=async()=>{
+try{
+if(!gameId)return message("Aucune partie en cours !");
+await updateDoc(doc(db,"users",user.uid),{games:increment(1)});
+if(stopPlayers)stopPlayers();
+if(stopPhotos)stopPhotos();
+gameId=null;
+$("gameinfo").textContent="Partie terminée";
+await loadProfile();
+}catch(e){message("Erreur : "+e.message);}
+};
+
+$("logout").onclick=()=>signOut(auth);
 </script>
 </body>
 </html>
