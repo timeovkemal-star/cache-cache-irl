@@ -1,193 +1,489 @@
 
-(async position => {
-    myPosition = {
-      lat:position.coords.latitude,
-      lng:position.coords.longitude
-    };
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#030914">
+<title>CACHE-CACHE IRL</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--c:#00eaff;--b:#087bff;--r:#ff365d;--g:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:#030914;color:#eafaff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 10px;background:linear-gradient(#102b43,#030914)}
+.logo{font-size:24px;font-weight:900;letter-spacing:4px;color:var(--c);text-shadow:0 0 15px var(--c)}
+.sub{font-size:9px;letter-spacing:4px;color:#779bb5;margin-top:8px}
+.status{display:inline-block;margin-top:12px;padding:7px 13px;border:1px solid #00eaff88;border-radius:20px;color:var(--c);font-size:10px}
+main{max-width:850px;margin:auto;padding:10px}
+.panel{background:linear-gradient(145deg,#0b2035,#06111f);border:1px solid #087c9c88;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 0 20px #00bfff12}
+h2{font-size:12px;letter-spacing:2px;color:var(--c);margin:0 0 14px}
+input,select,button{font:inherit}
+input[type=text],select{width:100%;padding:13px;margin:6px 0 11px;background:#020b17;color:white;border:1px solid #176080;border-radius:9px}
+button{border:1px solid var(--c);border-radius:9px;padding:13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{width:100%;color:#00111b;background:linear-gradient(100deg,var(--c),var(--b))}
+.secondary{width:100%;color:var(--c);background:#0b2338}
+.danger{width:100%;color:#ff8297;background:#35101d;border-color:#a92b49}
+.gold{width:100%;color:var(--g);background:#30240e;border-color:#a77a2d}
+.hidden{display:none!important}
+.profile{display:flex;align-items:center;gap:12px}
+.avatar{width:60px;height:60px;border-radius:50%;border:2px solid var(--c);object-fit:cover}
+.small{font-size:11px;color:#7793aa;margin-top:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{text-align:center;background:#04101d;border:1px solid #16405a;border-radius:10px;padding:12px}
+.stat strong{display:block;color:var(--c);font-size:23px}
+.stat span{font-size:9px;color:#7793aa}
+.message{font-size:12px;color:var(--c);margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+#photo,#gamePhoto{display:none}
+.room-code{text-align:center;font-size:30px;letter-spacing:7px;color:var(--g);padding:15px;background:#1a190f;border:1px solid #80632c;border-radius:12px;margin:10px 0}
+.player{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #17354c}
+.player img{width:37px;height:37px;border-radius:50%;object-fit:cover}
+#map{height:400px;border-radius:12px;overflow:hidden;border:1px solid var(--c);background:#061321}
+.leaflet-container{background:#061321}
+.leaflet-control-zoom a{background:#071b2c!important;color:var(--c)!important;border-color:#087b9a!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#061b2b;color:white;border:1px solid var(--c)}
+.leaflet-control-attribution{font-size:8px!important}
+.map-wrap{position:relative}
+.scan{pointer-events:none;position:absolute;z-index:400;inset:0;border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 39px,#00eaff0b 40px)}
+.scan:after{content:"";position:absolute;left:0;right:0;height:2px;top:0;background:#00eaff66;box-shadow:0 0 12px var(--c);animation:scan 5s linear infinite}
+@keyframes scan{to{top:100%}}
+.hud{display:flex;gap:8px;margin-bottom:10px}
+.hud span{flex:1;text-align:center;padding:10px 5px;background:#04101d;border:1px solid #14516a;border-radius:9px;font-size:10px;color:var(--c)}
+.jarvis{border:1px solid var(--c);border-radius:15px;padding:16px;background:linear-gradient(145deg,#071d31,#020914);box-shadow:0 0 20px #00eaff22}
+.jarvis-name{text-align:center;color:var(--c);letter-spacing:5px;font-size:19px;font-weight:bold}
+.orb{width:90px;height:90px;border-radius:50%;margin:18px auto;border:2px solid var(--c);background:radial-gradient(circle,#00eaff55,#06334a 55%,#020914);box-shadow:0 0 20px var(--c);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 35px var(--c)}}
+.answer{color:var(--c);min-height:48px;font-size:13px;line-height:1.6;margin:12px 0;text-align:center}
+.mic{width:65px;height:65px;border-radius:50%;font-size:25px;display:block;margin:12px auto;background:#06334a;color:var(--c)}
+#gameScreen{position:fixed;inset:0;z-index:5000;background:radial-gradient(ellipse at center,#102d48,#020812 75%);display:none;overflow:auto;padding:20px}
+#gameScreen.active{display:block}
+.game-inner{max-width:600px;margin:25px auto;text-align:center}
+.game-title{font-size:22px;letter-spacing:4px;color:var(--c)}
+.timer{font-size:65px;font-weight:900;color:var(--c);margin:30px 0;text-shadow:0 0 25px #00dfff}
+.radar{width:180px;height:180px;border:1px solid #00eaff88;border-radius:50%;margin:25px auto;background:repeating-radial-gradient(circle,transparent 0 28px,#00eaff22 29px 30px);box-shadow:0 0 25px #00eaff22;position:relative}
+.radar:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:var(--c);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 15px var(--c)}
+.alert{display:none;color:#ff526f;font-weight:bold;font-size:18px;margin:20px 0}
+footer{text-align:center;padding:20px;color:#4d7088;font-size:9px;letter-spacing:3px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CACHE-CACHE IRL</div>
+ <div class="sub">TACTICAL HOLOGRAPHIC SYSTEM</div>
+ <div class="status">● JARVIS ONLINE</div>
+</header>
+<main>
+<section class="panel">
+ <h2>◈ IDENTITÉ DU JOUEUR</h2>
+ <div class="profile">
+  <img id="avatarPreview" class="avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=player">
+  <div style="flex:1"><strong id="displayName">Joueur</strong><div class="small">PROFIL LOCAL</div>
+  <button class="secondary" style="margin-top:8px;padding:8px" onclick="document.getElementById('photo').click()">CHOISIR UNE PHOTO</button></div>
+ </div>
+ <input id="nickname" type="text" maxlength="20" placeholder="Ton pseudo">
+ <input id="photo" type="file" accept="image/*">
+ <button class="primary" onclick="saveProfile()">ENREGISTRER MON PROFIL</button>
+ <div class="stats">
+  <div class="stat"><strong id="games">0</strong><span>PARTIES JOUÉES</span></div>
+  <div class="stat"><strong id="wins">0</strong><span>VICTOIRES</span></div>
+ </div>
+</section>
 
-    const coords = [myPosition.lat,myPosition.lng];
+<section class="panel">
+ <h2>◈ CONFIGURATION DE MISSION</h2>
+ <label>TON RÔLE</label>
+ <select id="role"><option value="hidden">JOUEUR CACHÉ</option><option value="seeker">CHERCHEUR</option></select>
+ <div class="small">Le joueur caché envoie un signal toutes les 6 minutes.</div>
+</section>
 
-    if (!myMarker) {
-      myMarker = L.marker(coords).addTo(map).bindPopup("MA POSITION");
-      myCircle = L.circle(coords,{
-        radius:40,
-        color:"#00eaff",
-        fillColor:"#00eaff",
-        fillOpacity:0.08,
-        weight:2
-      }).addTo(map);
-      map.setView(coords,16);
-    } else {
-      myMarker.setLatLng(coords);
-      myCircle.setLatLng(coords);
-    }
+<section class="panel">
+ <h2>◈ RÉSEAU MULTIJOUEUR</h2>
+ <button class="primary" onclick="createRoom()">+ CRÉER UN SALON</button>
+ <div style="height:13px"></div>
+ <label>CODE DU SALON</label>
+ <input id="joinCode" type="text" maxlength="6" placeholder="CODE DU SALON">
+ <button class="secondary" onclick="joinRoom()">REJOINDRE UN SALON</button>
+ <div id="roomMessage" class="message"></div>
+</section>
 
-    $("gpsState").textContent = "GPS : ACTIF";
-    message("gpsMessage","GPS actif • précision "+Math.round(position.coords.accuracy)+" m");
+<section id="roomPanel" class="panel hidden">
+ <h2>◈ SALON ACTIF</h2>
+ <div class="small" style="text-align:center">CODE DE MISSION</div>
+ <div id="roomCode" class="room-code">------</div>
+ <button class="secondary" onclick="copyRoomCode()">COPIER LE CODE</button>
+ <div style="height:15px"></div><h2>UNITÉS CONNECTÉES</h2>
+ <div id="playersList"></div>
+ <div style="height:15px"></div>
+ <button class="primary" onclick="startGame()">▶ LANCER LA PARTIE</button>
+ <div style="height:9px"></div>
+ <button class="gold" onclick="markWin()">🏆 ENREGISTRER MA VICTOIRE</button>
+ <div style="height:9px"></div>
+ <button class="danger" onclick="leaveRoom()">QUITTER LE SALON</button>
+</section>
 
-    if (roomCode && gameRunning && role === "hidden") {
-      try {
-        await sendSignal();
-      } catch(e) { showError(e); }
-    }
-  }, error => {
-    message("gpsMessage","GPS : "+error.message);
-    gpsWatch = null;
-  },{
-    enableHighAccuracy:true,
-    maximumAge:3000,
-    timeout:20000
-  });
-};
+<section class="panel">
+ <h2>◈ CARTE TACTIQUE JARVIS</h2>
+ <div class="hud"><span id="gpsState">GPS : INACTIF</span><span id="roleState">MODE : CACHÉ</span></div>
+ <div class="map-wrap"><div id="map"></div><div class="scan"></div></div>
+ <div class="small">Carte réelle • noms de rues • zoom et déplacement.</div>
+ <div style="height:12px"></div>
+ <button class="primary" onclick="startGPS()">ACTIVER LE GPS</button>
+ <div style="height:9px"></div>
+ <button class="secondary" onclick="centerMap()">CENTRER SUR MOI</button>
+ <div id="gpsMessage" class="message">En attente du GPS…</div>
+</section>
 
-async function sendSignal() {
-  if (!roomCode || !myPosition || role !== "hidden") return;
+<section class="panel">
+ <h2>◈ JARVIS — ASSISTANT VOCAL</h2>
+ <div class="jarvis">
+  <div class="jarvis-name">J.A.R.V.I.S.</div><div class="orb"></div>
+  <div id="jarvisAnswer" class="answer">Bonjour. Je suis prêt à vous aider.</div>
+  <button class="mic" onclick="jarvisListen()">🎙️</button>
+  <div class="small" style="text-align:center">APPUIE POUR PARLER À JARVIS</div>
+  <input id="jarvisText" type="text" placeholder="Écris une question à JARVIS…">
+  <button class="secondary" onclick="jarvisAskText()">ENVOYER</button>
+  <div style="height:9px"></div>
+  <button class="primary" onclick="jarvisSpeakLocation()">📍 OÙ SUIS-JE ?</button>
+ </div>
+</section>
 
-  const {error} = await client().from("signals").insert({
-    room_code:roomCode,
-    player_id:playerId,
-    lat:myPosition.lat,
-    lng:myPosition.lng
-  });
-  if (error) throw error;
+<section class="panel">
+ <h2>◈ DIAGNOSTIC</h2>
+ <div id="systemMessage" class="message">Initialisation…</div>
+</section>
+</main>
 
-  nextSignalAt = Date.now()+360000;
-  message("gameStatus","Signal envoyé aux chercheurs : zone de 40 mètres.");
+<div id="gameScreen">
+ <div class="game-inner">
+  <div class="game-title">MISSION EN COURS</div>
+  <div class="sub">CACHE-CACHE IRL • JARVIS</div>
+  <div class="radar"></div>
+  <div class="sub">PROCHAIN SIGNAL DE POSITION</div>
+  <div class="timer" id="timer">06:00</div>
+  <div id="photoAlert" class="alert">📸 C'EST L'HEURE DE LA PHOTO !</div>
+  <div id="gameStatus" class="message">Système de mission actif.</div>
+  <div style="height:18px"></div>
+  <button class="primary" onclick="takePhoto()">📸 PRENDRE UNE PHOTO</button>
+  <input id="gamePhoto" type="file" accept="image/*" capture="environment">
+  <div style="height:12px"></div>
+  <button class="secondary" onclick="enableNotifications()">ACTIVER LES NOTIFICATIONS</button>
+  <div style="height:12px"></div>
+  <button class="danger" onclick="stopGame()">TERMINER LA PARTIE</button>
+ </div>
+</div>
+<footer>JARVIS SYSTEM • TACTICAL MULTIPLAYER</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SUPABASE_URL="https://rfbhgevbsmnjhnhrzdkj.supabase.co";
+const SUPABASE_KEY="sb_publishable_pF_SX2sDxQZajiow7sL1fg_exwsYp_l";
+let db=null,playerId=localStorage.getItem("cc_player_id");
+if(!playerId){playerId=crypto.randomUUID();localStorage.setItem("cc_player_id",playerId);}
+let nickname=localStorage.getItem("cc_nickname")||"Joueur";
+let avatar=localStorage.getItem("cc_avatar")||"";
+let games=Number(localStorage.getItem("cc_games")||0);
+let wins=Number(localStorage.getItem("cc_wins")||0);
+let roomCode=localStorage.getItem("cc_room")||"";
+let role=localStorage.getItem("cc_role")||"hidden";
+let myPosition=null,map=null,myMarker=null,gpsWatch=null,refreshTimer=null,gameInterval=null,nextSignalAt=0;
+let searchCircles={};
+
+function say(id,t){$(id).textContent=t;}
+function showError(e){say("systemMessage","ERREUR : "+(e.message||e));}
+function wait(p){return Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Le serveur ne répond pas. Vérifie Internet et Supabase.")),15000))]);}
+function client(){if(!db)throw new Error("Supabase ne s'est pas chargé.");return db;}
+
+function updateProfile(){
+ $("displayName").textContent=nickname;$("nickname").value=nickname;
+ $("games").textContent=games;$("wins").textContent=wins;
+ if(avatar)$("avatarPreview").src=avatar;
+ $("roleState").textContent=role==="hidden"?"MODE : CACHÉ":"MODE : CHERCHEUR";
 }
 
-window.startGame = async () => {
-  if (!roomCode) return alert("Rejoins un salon d'abord.");
-  if (!myPosition) {
-    alert("Active le GPS avant de lancer la partie.");
-    return;
-  }
+function initMap(){
+ if(!window.L)throw new Error("La carte ne s'est pas chargée.");
+ map=L.map("map").setView([49,3.3],7);
+ L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
+  maxZoom:19,attribution:"© OpenStreetMap © CARTO"
+ }).addTo(map);
+ L.control.zoom({position:"bottomright"}).addTo(map);
+}
 
-  gameRunning = true;
-  games++;
-  localStorage.setItem("cc_games",String(games));
-  updateProfile();
-
-  $("gameScreen").classList.add("active");
-  nextSignalAt = Date.now()+360000;
-
-  if (role === "hidden") {
-    await sendSignal();
-  }
-
-  if (gameInterval) clearInterval(gameInterval);
-
-  gameInterval = setInterval(async () => {
-    const remaining = Math.max(0,nextSignalAt-Date.now());
-    const minutes = Math.floor(remaining/60000);
-    const seconds = Math.floor((remaining%60000)/1000);
-    $("timer").textContent =
-      String(minutes).padStart(2,"0")+":"+
-      String(seconds).padStart(2,"0");
-
-    if (remaining <= 0) {
-      if (role === "hidden") {
-        try {
-          await sendSignal();
-          $("photoAlert").style.display = "block";
-          if (navigator.vibrate) navigator.vibrate([300,150,300]);
-          if (Notification.permission === "granted") {
-            new Notification("CACHE-CACHE IRL",{
-              body:"C'est l'heure de prendre la photo !"
-            });
-          }
-          setTimeout(() => $("photoAlert").style.display="none",10000);
-        } catch(e) { showError(e); }
-      } else {
-        $("gameStatus").textContent="Nouveau signal de recherche attendu.";
-      }
-      nextSignalAt = Date.now()+360000;
-    }
-  },500);
-};
-
-window.takePhoto = () => $("gamePhoto").click();
-
-$("gamePhoto").addEventListener("change",event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  $("gameStatus").textContent="Photo prise : "+file.name;
-  $("photoAlert").style.display="none";
+$("role").addEventListener("change",()=>{
+ role=$("role").value;localStorage.setItem("cc_role",role);updateProfile();
+ loadSignals().catch(showError);
 });
 
-window.enableNotifications = async () => {
-  if (!("Notification" in window)) {
-    alert("Notifications non disponibles sur ce navigateur.");
-    return;
-  }
-  const permission = await Notification.requestPermission();
-  $("gameStatus").textContent =
-    permission === "granted"
-    ? "Notifications autorisées."
-    : "Notifications non autorisées.";
+$("photo").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>5*1024*1024){alert("Photo trop volumineuse (maximum 5 Mo).");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas");
+   const scale=Math.min(1,350/Math.max(img.width,img.height));
+   canvas.width=img.width*scale;canvas.height=img.height*scale;
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   avatar=canvas.toDataURL("image/jpeg",.75);$("avatarPreview").src=avatar;
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+});
+
+window.saveProfile=async()=>{
+ nickname=$("nickname").value.trim()||"Joueur";
+ localStorage.setItem("cc_nickname",nickname);localStorage.setItem("cc_avatar",avatar);
+ updateProfile();
+ try{if(roomCode)await savePlayer();say("systemMessage","Profil enregistré.");}
+ catch(e){showError(e);}
 };
 
-window.stopGame = () => {
-  gameRunning = false;
-  if (gameInterval) clearInterval(gameInterval);
-  $("gameScreen").classList.remove("active");
-  $("timer").textContent="06:00";
-  $("photoAlert").style.display="none";
-  message("gameStatus","Mission terminée.");
-};
-
-window.leaveRoom = async () => {
-  if (!roomCode) return;
-  try {
-    await client().from("players").delete().eq("id",playerId);
-  } catch(e) {}
-  stopGame();
-  roomCode = "";
-  localStorage.removeItem("cc_room");
-  if (refreshTimer) clearInterval(refreshTimer);
-  $("roomPanel").classList.add("hidden");
-  clearSearchCircles();
-  message("roomMessage","Salon quitté.");
-};
-
-window.markWin = async () => {
-  if (!roomCode) return;
-  wins++;
-  localStorage.setItem("cc_wins",String(wins));
-  updateProfile();
-  try {
-    await savePlayer();
-    message("roomMessage","Victoire enregistrée !");
-  } catch(e) { showError(e); }
-};
-
-async function init() {
-  try {
-    updateProfile();
-    initMap();
-
-    if (!window.supabase) throw new Error("Supabase non chargé.");
-    db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-    if (roomCode) {
-      const {data,error} = await wait(
-        db.from("rooms").select("code").eq("code",roomCode).maybeSingle()
-      );
-      if (!error && data) {
-        showRoom();
-        startRoomUpdates();
-      } else {
-        roomCode="";
-        localStorage.removeItem("cc_room");
-      }
-    }
-
-    message("systemMessage","JARVIS prêt • Carte tactique active.");
-  } catch(e) {
-    showError(e);
-  }
+async function savePlayer(){
+ if(!roomCode)return;
+ const {error}=await client().from("players").upsert({
+  id:playerId,room_code:roomCode,nickname,avatar,games,wins,
+  updated_at:new Date().toISOString()
+ },{onConflict:"id"});
+ if(error)throw error;
 }
 
-init();
+window.createRoom=async()=>{
+ const b=document.querySelector('[onclick="createRoom()"]');b.disabled=true;
+ say("roomMessage","Création du salon…");
+ try{
+  const code=Math.random().toString(36).slice(2,8).toUpperCase();
+  const {error}=await wait(client().from("rooms").insert({code,host_id:playerId}));
+  if(error)throw error;
+  roomCode=code;localStorage.setItem("cc_room",code);
+  await savePlayer();showRoom();startRoomUpdates();
+  say("roomMessage","Salon créé ! Partage le code avec tes amis.");
+ }catch(e){say("roomMessage","Erreur : "+e.message);showError(e);}
+ finally{b.disabled=false;}
+};
+
+window.joinRoom=async()=>{
+ const code=$("joinCode").value.trim().toUpperCase();
+ if(!code)return say("roomMessage","Entre un code.");
+ say("roomMessage","Recherche du salon…");
+ try{
+  const {data,error}=await wait(client().from("rooms").select("code").eq("code",code).maybeSingle());
+  if(error)throw error;if(!data)throw new Error("Salon introuvable.");
+  roomCode=code;localStorage.setItem("cc_room",code);
+  await savePlayer();showRoom();startRoomUpdates();
+  say("roomMessage","Salon rejoint !");
+ }catch(e){say("roomMessage","Erreur : "+e.message);showError(e);}
+};
+
+function showRoom(){
+ $("roomPanel").classList.remove("hidden");$("roomCode").textContent=roomCode;
+}
+window.copyRoomCode=async()=>{
+ try{await navigator.clipboard.writeText(roomCode);say("roomMessage","Code copié !");}
+ catch(e){say("roomMessage","Code : "+roomCode);}
+};
+
+async function loadPlayers(){
+ if(!roomCode)return;
+ const {data,error}=await client().from("players").select("id,nickname,avatar").eq("room_code",roomCode);
+ if(error)throw error;
+ $("playersList").innerHTML="";
+ (data||[]).forEach(p=>{
+  const row=document.createElement("div");row.className="player";
+  const img=document.createElement("img");
+  img.src=p.avatar||"https://api.dicebear.com/9.x/bottts/svg?seed=player";
+  const name=document.createElement("strong");
+  name.textContent=(p.nickname||"Joueur")+(p.id===playerId?" (TOI)":"");
+  row.append(img,name);$("playersList").append(row);
+ });
+}
+
+function clearSearchCircles(){
+ Object.values(searchCircles).forEach(c=>map.removeLayer(c));searchCircles={};
+}
+async function loadSignals(){
+ if(!roomCode||role!=="seeker"){clearSearchCircles();return;}
+ const {data,error}=await client().from("signals").select("player_id,lat,lng,created_at")
+  .eq("room_code",roomCode).order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;
+ clearSearchCircles();const latest={};
+ (data||[]).forEach(s=>{if(!latest[s.player_id])latest[s.player_id]=s;});
+ Object.values(latest).forEach(s=>{
+  if(s.player_id===playerId)return;
+  const lat=Number(s.lat),lng=Number(s.lng);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  searchCircles[s.player_id]=L.circle([lat,lng],{
+   radius:40,color:"#ff365d",weight:2,opacity:.95,fillColor:"#ff365d",fillOpacity:.18
+  }).addTo(map);
+ });
+}
+
+function startRoomUpdates(){
+ if(refreshTimer)clearInterval(refreshTimer);
+ const refresh=async()=>{try{await loadPlayers();await loadSignals();}catch(e){showError(e);}};
+ refresh();refreshTimer=setInterval(refresh,5000);
+}
+
+window.startGPS=()=>{
+ if(!navigator.geolocation)return say("gpsMessage","GPS indisponible.");
+ if(gpsWatch!==null)return;
+ say("gpsMessage","Demande d'autorisation GPS…");
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  myPosition={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  const point=[myPosition.lat,myPosition.lng];
+  if(!myMarker){
+   myMarker=L.circleMarker(point,{radius:8,color:"#00eaff",weight:3,fillColor:"#00eaff",fillOpacity:.9})
+    .addTo(map).bindPopup("MA POSITION");
+   map.setView(point,17);
+  }else myMarker.setLatLng(point);
+  $("gpsState").textContent="GPS : ACTIF";
+  say("gpsMessage","GPS actif • précision "+Math.round(pos.coords.accuracy)+" m");
+ },error=>{
+  say("gpsMessage","GPS : "+error.message);gpsWatch=null;
+ },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+window.centerMap=()=>{
+ if(myPosition)map.setView([myPosition.lat,myPosition.lng],18);
+ else say("gpsMessage","Active d'abord ton GPS.");
+};
+
+async function sendSignal(){
+ if(!roomCode||!myPosition||role!=="hidden")return;
+ const {error}=await client().from("signals").insert({
+  room_code:roomCode,player_id:playerId,lat:myPosition.lat,lng:myPosition.lng
+ });
+ if(error)throw error;
+ nextSignalAt=Date.now()+360000;
+ say("gameStatus","Signal envoyé. Prochaine révélation dans 6 minutes.");
+}
+
+window.startGame=async()=>{
+ if(!roomCode)return alert("Rejoins un salon d'abord.");
+ if(!myPosition)return alert("Active le GPS avant de lancer la partie.");
+ games++;localStorage.setItem("cc_games",String(games));updateProfile();
+ $("gameScreen").classList.add("active");
+ try{
+  if(role==="hidden")await sendSignal();
+  else{nextSignalAt=Date.now()+360000;say("gameStatus","En attente des signaux du joueur caché.");}
+ }catch(e){$("gameScreen").classList.remove("active");showError(e);return;}
+ if(gameInterval)clearInterval(gameInterval);
+ gameInterval=setInterval(async()=>{
+  const remaining=Math.max(0,nextSignalAt-Date.now());
+  const m=Math.floor(remaining/60000),s=Math.floor(remaining%60000/1000);
+  $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  if(remaining<=0){
+   if(role==="hidden"){
+    try{
+     await sendSignal();$("photoAlert").style.display="block";
+     if(navigator.vibrate)navigator.vibrate([300,150,300]);
+     if("Notification" in window&&Notification.permission==="granted")
+      new Notification("CACHE-CACHE IRL",{body:"C'est l'heure de prendre la photo !"});
+     setTimeout(()=>$("photoAlert").style.display="none",10000);
+    }catch(e){showError(e);}
+   }else{say("gameStatus","Vérification des nouveaux signaux.");nextSignalAt=Date.now()+360000;}
+  }
+ },500);
+};
+
+window.takePhoto=()=>$("gamePhoto").click();
+$("gamePhoto").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ say("gameStatus","Photo sélectionnée : "+file.name);
+ $("photoAlert").style.display="none";
+});
+window.enableNotifications=async()=>{
+ if(!("Notification" in window))return alert("Notifications indisponibles.");
+ const permission=await Notification.requestPermission();
+ say("gameStatus",permission==="granted"?"Notifications autorisées.":"Notifications refusées.");
+};
+window.stopGame=()=>{
+ if(gameInterval)clearInterval(gameInterval);
+ $("gameScreen").classList.remove("active");$("timer").textContent="06:00";
+ $("photoAlert").style.display="none";say("gameStatus","Mission terminée.");
+};
+window.leaveRoom=async()=>{
+ if(!roomCode)return;
+ try{await client().from("players").delete().eq("id",playerId);}catch(e){}
+ stopGame();roomCode="";localStorage.removeItem("cc_room");
+ if(refreshTimer)clearInterval(refreshTimer);
+ $("roomPanel").classList.add("hidden");clearSearchCircles();
+ say("roomMessage","Salon quitté.");
+};
+window.markWin=async()=>{
+ if(!roomCode)return;
+ wins++;localStorage.setItem("cc_wins",String(wins));updateProfile();
+ try{await savePlayer();say("roomMessage","Victoire enregistrée !");}
+ catch(e){showError(e);}
+};
+
+/* ASSISTANT VOCAL JARVIS */
+function jarvisSpeak(message){
+ say("jarvisAnswer",message);
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(message);
+ speech.lang="fr-FR";speech.rate=.95;speech.pitch=.9;
+ const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("fr"));
+ if(voice)speech.voice=voice;
+ speechSynthesis.speak(speech);
+}
+async function reverseGeocode(){
+ if(!myPosition)throw new Error("Active d'abord ton GPS.");
+ const url="https://photon.komoot.io/reverse/?lat="+encodeURIComponent(myPosition.lat)+"&lon="+encodeURIComponent(myPosition.lng);
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Service de cartographie indisponible.");
+ const result=await response.json(),p=result.features?.[0]?.properties||{};
+ return {street:p.street||p.name||"",city:p.city||p.town||p.village||p.county||""};
+}
+window.jarvisSpeakLocation=async()=>{
+ jarvisSpeak("Analyse de votre position en cours.");
+ try{
+  const p=await reverseGeocode();
+  if(!p.street&&!p.city)throw new Error("Adresse non trouvée.");
+  let a="Vous êtes";
+  if(p.street)a+=" dans la rue "+p.street;
+  if(p.city)a+=(p.street?", à ":" à ")+p.city;
+  jarvisSpeak(a+".");
+ }catch(e){jarvisSpeak(e.message);}
+};
+function answerJarvis(q){
+ q=q.toLowerCase();
+ if(q.includes("rue")||q.includes("où suis")||q.includes("position")||q.includes("adresse")||q.includes("localisé"))return jarvisSpeakLocation();
+ if(q.includes("bonjour")||q.includes("salut"))return jarvisSpeak("Bonjour. Tous les systèmes sont opérationnels.");
+ if(q.includes("gps"))return jarvisSpeak(myPosition?"Votre GPS est actif.":"Votre GPS n'est pas encore activé.");
+ if(q.includes("heure")||q.includes("photo"))return jarvisSpeak("Le système de révélation fonctionne par cycles de six minutes pendant la partie.");
+ jarvisSpeak("Je peux vous aider avec votre position, votre GPS et les informations de mission.");
+}
+window.jarvisAskText=()=>{
+ const q=$("jarvisText").value.trim();if(!q)return;
+ $("jarvisText").value="";answerJarvis(q);
+};
+window.jarvisListen=()=>{
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition)return jarvisSpeak("La reconnaissance vocale n'est pas disponible sur ce navigateur. Vous pouvez écrire votre question.");
+ const rec=new Recognition();rec.lang="fr-FR";rec.interimResults=false;
+ jarvisSpeak("Je vous écoute.");
+ rec.onresult=e=>answerJarvis(e.results[0][0].transcript);
+ rec.onerror=()=>jarvisSpeak("Je n'ai pas réussi à comprendre. Essayez encore.");
+ try{rec.start();}catch(e){jarvisSpeak("Impossible de démarrer le microphone.");}
+};
+
+async function init(){
+ updateProfile();$("role").value=role;
+ try{
+  initMap();
+  if(!window.supabase)throw new Error("La bibliothèque Supabase ne s'est pas chargée.");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  say("systemMessage","JARVIS prêt • Connexion Supabase initialisée.");
+  if(roomCode){showRoom();startRoomUpdates();}
+ }catch(e){showError(e);}
+}
+window.addEventListener("load",init);
 </script>
 </body>
 </html>
